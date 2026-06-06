@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧪 Quiz — Ciências 9º ano | Do Átomo à Vida</title>
+<style>
+  :root {
+    --quimica: #6c3fb5; --quimica-claro: #9b6fe0; --quimica-escuro: #4a2585;
+    --bio: #2d9a5f; --bio-claro: #5fc88a; --bio-escuro: #1c6b40;
+    --fundo: #f6f3fb; --branco: #fff; --texto: #2a2330; --cinza: #6b6675; --cinza-claro: #e6e1ee;
+    --amarelo-postit: #ffe9a3; --vermelho: #c2392b; --laranja: #e07a00; --azul-info: #2c6aa8;
+    --verde-ok: #2d9a5f; --cinza-errada: #b9b3c4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Trebuchet MS','Segoe UI',Tahoma,sans-serif;
+    background: radial-gradient(circle at 10% 6%, rgba(108,63,181,0.10), transparent 35%),
+                radial-gradient(circle at 90% 94%, rgba(45,154,95,0.12), transparent 38%), var(--fundo);
+    color: var(--texto); line-height: 1.6; padding: 16px; min-height: 100vh;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  header.topo {
+    background: linear-gradient(115deg, var(--quimica), var(--quimica-claro) 50%, var(--bio));
+    color: white; padding: 28px 24px; border-radius: 18px; text-align: center;
+    box-shadow: 0 8px 22px rgba(74,37,133,0.3); margin-bottom: 18px;
+  }
+  header.topo h1 { font-size: 1.9em; margin-bottom: 6px; }
+  header.topo p { opacity: 0.96; }
+
+  .barra-codigo { display: none; background: var(--quimica-escuro); color: white; border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; text-align: center; box-shadow: 0 4px 14px rgba(74,37,133,0.3); }
+  body.enviado .barra-codigo { display: block; }
+  .barra-codigo h3 { margin-bottom: 8px; }
+  .barra-codigo .codigo { font-size: 1.8em; font-weight: bold; letter-spacing: 3px; background: rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 10px; display: inline-block; margin: 8px 0; }
+  .barra-codigo .dica-mae { font-size: 0.85em; opacity: 0.9; margin-top: 6px; }
+  .barra-codigo input { padding: 10px 14px; border-radius: 8px; border: none; font-size: 1.1em; width: 180px; text-align: center; text-transform: uppercase; margin-top: 8px; font-family: inherit; }
+  .barra-codigo button { padding: 10px 18px; border-radius: 8px; border: none; background: var(--laranja); color: white; font-size: 1em; cursor: pointer; margin-left: 8px; font-family: inherit; }
+  .barra-codigo .mensagem-erro { display: none; color: #ffd0c9; margin-top: 8px; font-weight: bold; }
+  body.gabarito-liberado .area-codigo { display: none; }
+  body.gabarito-liberado .barra-codigo::after { content: "🔓 Gabarito liberado! Veja as respostas abaixo."; font-weight: bold; }
+
+  .painel-progresso { background: white; border: 2px solid var(--quimica-claro); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  #info-salvamento { font-size: 0.9em; color: var(--quimica-escuro); flex: 1; min-width: 220px; }
+  .botoes-progresso { display: flex; gap: 8px; flex-wrap: wrap; }
+  .botoes-progresso button, .botoes-progresso label { background: var(--quimica); color: white; border: none; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 0.85em; font-family: inherit; }
+  .botoes-progresso button.aviso { background: var(--vermelho); }
+  #importar-input { display: none; }
+
+  .barra-resp-wrap { background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .barra-resp-wrap .info { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; color: var(--quimica-escuro); }
+  .barra-resp-wrap .barra { height: 14px; background: var(--cinza-claro); border-radius: 10px; overflow: hidden; }
+  .barra-resp-wrap .preench { height: 100%; background: linear-gradient(90deg, var(--quimica), var(--bio)); width: 0%; transition: width 0.4s; border-radius: 10px; }
+
+  .questao { background: white; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); border-left: 5px solid var(--quimica-claro); }
+  .questao.bio { border-left-color: var(--bio-claro); }
+  .questao.respondida { border-left-color: var(--laranja); }
+  .questao .cabecalho { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .questao .numero { background: var(--quimica); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+  .questao.bio .numero { background: var(--bio); }
+  .questao .tema-tag { font-size: 0.75em; background: var(--fundo); color: var(--cinza); padding: 3px 9px; border-radius: 20px; }
+  .questao .enunciado { font-weight: bold; margin-bottom: 14px; font-size: 1.05em; }
+  .alternativa { display: block; background: #faf9fc; border: 2px solid var(--cinza-claro); border-radius: 10px; padding: 12px 16px; margin-bottom: 9px; cursor: pointer; transition: all 0.15s; }
+  .alternativa:hover { border-color: var(--quimica-claro); }
+  .alternativa input { margin-right: 10px; cursor: pointer; }
+  .alternativa.selecionada { border-color: var(--quimica); background: #f0eaf9; }
+  body.enviado .alternativa { cursor: default; pointer-events: none; }
+  body.gabarito-liberado .alternativa.correta { border-color: var(--verde-ok); background: #e3f4e9; }
+  body.gabarito-liberado .alternativa.errada { border-color: var(--cinza-errada); background: #f0eef2; opacity: 0.75; }
+  .explicacao { display: none; margin-top: 12px; padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.95em; }
+  .explicacao.correta-exp { background: #e8f5ec; border-left: 5px solid var(--verde-ok); }
+  .explicacao.errada-exp { background: #f3f1f5; border-left: 5px solid var(--cinza-errada); }
+  body.gabarito-liberado .explicacao { display: block; }
+  .explicacao strong { color: var(--bio-escuro); }
+  .explicacao.errada-exp strong { color: var(--cinza); }
+
+  .botao-enviar-wrap { text-align: center; margin: 26px 0; }
+  #botao-enviar { background: var(--laranja); color: white; border: none; padding: 16px 40px; border-radius: 12px; font-size: 1.2em; cursor: pointer; font-weight: bold; box-shadow: 0 4px 12px rgba(224,122,0,0.3); font-family: inherit; }
+  #botao-enviar:disabled { background: #d9c9b3; cursor: not-allowed; box-shadow: none; }
+
+  .resultado { display: none; background: white; border-radius: 16px; padding: 26px; text-align: center; margin-bottom: 18px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+  body.gabarito-liberado .resultado { display: block; }
+  .resultado .placar { font-size: 2.4em; font-weight: bold; color: var(--quimica); }
+  .resultado .msg { font-size: 1.1em; margin-top: 8px; color: var(--texto); }
+
+  .aviso-trava { background: var(--amarelo-postit); padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.92em; box-shadow: 2px 3px 8px rgba(0,0,0,0.1); }
+  .rodape { text-align: center; color: var(--cinza); font-size: 0.85em; padding: 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="topo">
+    <h1>🧪 Quiz — Ciências</h1>
+    <p>9º ano · Biologia + Química · 15 questões · Tema: Do Átomo à Vida</p>
+  </header>
+
+  <div class="barra-codigo">
+    <div class="area-codigo">
+      <h3>✅ Quiz enviado! Anote seu código:</h3>
+      <div class="codigo" id="codigo-display">MED-00-AA</div>
+      <div class="dica-mae">👩 Mãe/responsável: este código mostra quantas questões acertou (os 2 números do meio). Digite-o abaixo para liberar o gabarito.</div>
+      <div><input type="text" id="input-codigo" placeholder="MED-XX-YY" maxlength="9"><button onclick="liberarGabarito()">🔓 Liberar gabarito</button></div>
+      <div class="mensagem-erro" id="erro-codigo">❌ Código incorreto. Tente de novo.</div>
+    </div>
+  </div>
+
+  <div class="painel-progresso">
+    <div id="info-salvamento">💾 Carregando…</div>
+    <div class="botoes-progresso">
+      <button onclick="exportarProgresso()">📥 Exportar</button>
+      <label for="importar-input">📤 Importar</label>
+      <input type="file" id="importar-input" accept=".json" onchange="importarProgresso(event)">
+      <button class="aviso" onclick="zerarTudo()">🗑️ Zerar tudo</button>
+    </div>
+  </div>
+
+  <div class="aviso-trava">⚠️ <strong>Regras:</strong> responda TODAS as 15 questões para liberar o botão de enviar. Depois de enviar, não dá para mudar as respostas. O gabarito só aparece com o código.</div>
+
+  <div class="barra-resp-wrap">
+    <div class="info"><span>Respondidas: <span id="contador-resp">0</span> de 15</span><span>🎯 Responda todas!</span></div>
+    <div class="barra"><div class="preench" id="barra-resp"></div></div>
+  </div>
+
+  <!-- ===== QUESTÕES ===== -->
+
+  <div class="questao" data-questao="1" data-correta="c">
+    <div class="cabecalho"><div class="numero">1</div><span class="tema-tag">Estrutura atômica</span></div>
+    <div class="enunciado">No átomo, qual partícula tem carga negativa e fica girando na eletrosfera?</div>
+    <label class="alternativa"><input type="radio" name="q1" value="a">Próton</label>
+    <label class="alternativa"><input type="radio" name="q1" value="b">Nêutron</label>
+    <label class="alternativa"><input type="radio" name="q1" value="c">Elétron</label>
+    <label class="alternativa"><input type="radio" name="q1" value="d">Núcleo</label>
+    <div class="explicacao correta-exp" data-alt="c"><strong>✅ Correta (c):</strong> o elétron tem carga negativa e fica na eletrosfera. Prótons (+) e nêutrons (sem carga) ficam no núcleo.</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ O próton tem carga positiva e fica no núcleo, não na eletrosfera.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ O nêutron não tem carga e fica no núcleo.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Núcleo não é uma partícula — é a região onde ficam prótons e nêutrons.</div>
+  </div>
+
+  <div class="questao" data-questao="2" data-correta="b">
+    <div class="cabecalho"><div class="numero">2</div><span class="tema-tag">Tabela periódica</span></div>
+    <div class="enunciado">A tabela periódica atual organiza os elementos em ordem crescente de:</div>
+    <label class="alternativa"><input type="radio" name="q2" value="a">Massa atômica</label>
+    <label class="alternativa"><input type="radio" name="q2" value="b">Número atômico (número de prótons)</label>
+    <label class="alternativa"><input type="radio" name="q2" value="c">Ordem alfabética dos nomes</label>
+    <label class="alternativa"><input type="radio" name="q2" value="d">Tamanho do átomo</label>
+    <div class="explicacao correta-exp" data-alt="b"><strong>✅ Correta (b):</strong> graças a Moseley, hoje a ordem é por número atômico (nº de prótons).</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Pegadinha! Ordem de massa era a ideia ANTIGA de Mendeleev. Hoje não é mais assim.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ A ordem não tem relação com o alfabeto.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ O tamanho do átomo não é o critério de organização.</div>
+  </div>
+
+  <div class="questao" data-questao="3" data-correta="a">
+    <div class="cabecalho"><div class="numero">3</div><span class="tema-tag">Tabela periódica</span></div>
+    <div class="enunciado">As linhas horizontais e as colunas verticais da tabela periódica se chamam, respectivamente:</div>
+    <label class="alternativa"><input type="radio" name="q3" value="a">Períodos e grupos (famílias)</label>
+    <label class="alternativa"><input type="radio" name="q3" value="b">Grupos e períodos</label>
+    <label class="alternativa"><input type="radio" name="q3" value="c">Camadas e níveis</label>
+    <label class="alternativa"><input type="radio" name="q3" value="d">Blocos e séries</label>
+    <div class="explicacao correta-exp" data-alt="a"><strong>✅ Correta (a):</strong> linhas = períodos (7); colunas = grupos ou famílias (18).</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ Está trocado: linha é período, coluna é grupo.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ Camadas e níveis são da eletrosfera, não da organização da tabela.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Blocos (s,p,d,f) são outra classificação; não são as linhas e colunas.</div>
+  </div>
+
+  <div class="questao" data-questao="4" data-correta="d">
+    <div class="cabecalho"><div class="numero">4</div><span class="tema-tag">Classificação dos elementos</span></div>
+    <div class="enunciado">Qual destas é uma característica típica dos METAIS?</div>
+    <label class="alternativa"><input type="radio" name="q4" value="a">São maus condutores de eletricidade</label>
+    <label class="alternativa"><input type="radio" name="q4" value="b">Tendem a ganhar elétrons</label>
+    <label class="alternativa"><input type="radio" name="q4" value="c">Não reagem com nada</label>
+    <label class="alternativa"><input type="radio" name="q4" value="d">Têm brilho e tendem a perder elétrons (formar cátions)</label>
+    <div class="explicacao correta-exp" data-alt="d"><strong>✅ Correta (d):</strong> metais têm brilho, conduzem bem e perdem elétrons, formando cátions (+).</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Metais são BONS condutores. Quem é mau condutor é o ametal.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ Ganhar elétrons é dos ametais. Metais perdem.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ "Não reagir com nada" é dos gases nobres.</div>
+  </div>
+
+  <div class="questao" data-questao="5" data-correta="b">
+    <div class="cabecalho"><div class="numero">5</div><span class="tema-tag">Camadas eletrônicas</span></div>
+    <div class="enunciado">Quantas camadas eletrônicas existem e como elas são nomeadas?</div>
+    <label class="alternativa"><input type="radio" name="q5" value="a">5 camadas, de A a E</label>
+    <label class="alternativa"><input type="radio" name="q5" value="b">7 camadas, de K a Q</label>
+    <label class="alternativa"><input type="radio" name="q5" value="c">8 camadas, de 1 a 8</label>
+    <label class="alternativa"><input type="radio" name="q5" value="d">4 camadas, s, p, d e f</label>
+    <div class="explicacao correta-exp" data-alt="b"><strong>✅ Correta (b):</strong> são 7 camadas, nomeadas com as letras K, L, M, N, O, P e Q.</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Não começam em A; começam em K.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ São 7, não 8, e usam letras (não números).</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ s, p, d e f são os SUBNÍVEIS, não as camadas.</div>
+  </div>
+
+  <div class="questao" data-questao="6" data-correta="c">
+    <div class="cabecalho"><div class="numero">6</div><span class="tema-tag">Camada de valência</span></div>
+    <div class="enunciado">O que é a camada de valência?</div>
+    <label class="alternativa"><input type="radio" name="q6" value="a">A primeira camada, mais perto do núcleo</label>
+    <label class="alternativa"><input type="radio" name="q6" value="b">A camada onde ficam os prótons</label>
+    <label class="alternativa"><input type="radio" name="q6" value="c">A última camada que contém elétrons no átomo</label>
+    <label class="alternativa"><input type="radio" name="q6" value="d">A camada Q, sempre</label>
+    <div class="explicacao correta-exp" data-alt="c"><strong>✅ Correta (c):</strong> é a última camada com elétrons (a mais externa) e define o comportamento químico do átomo.</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Essa é a camada K (a interna), não a de valência.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ Prótons ficam no núcleo, não numa camada.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Pegadinha! Não é sempre a Q — é a última que TEM elétrons, que pode ser K, L, M…</div>
+  </div>
+
+  <div class="questao" data-questao="7" data-correta="a">
+    <div class="cabecalho"><div class="numero">7</div><span class="tema-tag">Linus Pauling</span></div>
+    <div class="enunciado">No Diagrama de Linus Pauling, quantos elétrons cabem, no máximo, em cada subnível s, p, d e f?</div>
+    <label class="alternativa"><input type="radio" name="q7" value="a">s = 2, p = 6, d = 10, f = 14</label>
+    <label class="alternativa"><input type="radio" name="q7" value="b">s = 1, p = 2, d = 3, f = 4</label>
+    <label class="alternativa"><input type="radio" name="q7" value="c">s = 8, p = 8, d = 8, f = 8</label>
+    <label class="alternativa"><input type="radio" name="q7" value="d">s = 2, p = 8, d = 18, f = 32</label>
+    <div class="explicacao correta-exp" data-alt="a"><strong>✅ Correta (a):</strong> s aguenta 2, p aguenta 6, d aguenta 10 e f aguenta 14 elétrons.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ Esses números estão errados.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ Não são todos iguais a 8.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Esses (2,8,18,32) são os máximos das CAMADAS K,L,M,N — não dos subníveis.</div>
+  </div>
+
+  <div class="questao" data-questao="8" data-correta="b">
+    <div class="cabecalho"><div class="numero">8</div><span class="tema-tag">Íons</span></div>
+    <div class="enunciado">Um átomo que PERDE elétrons fica com carga positiva. Como ele é chamado?</div>
+    <label class="alternativa"><input type="radio" name="q8" value="a">Ânion</label>
+    <label class="alternativa"><input type="radio" name="q8" value="b">Cátion</label>
+    <label class="alternativa"><input type="radio" name="q8" value="c">Isótopo</label>
+    <label class="alternativa"><input type="radio" name="q8" value="d">Molécula</label>
+    <div class="explicacao correta-exp" data-alt="b"><strong>✅ Correta (b):</strong> perdeu elétrons → ficou positivo → é um cátion. (Metais costumam virar cátions.)</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Ânion é o contrário: ganhou elétrons e ficou negativo.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ Isótopo é outro conceito (mesmo elemento com nº de nêutrons diferente).</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Molécula é a união de átomos, não um íon.</div>
+  </div>
+
+  <div class="questao bio" data-questao="9" data-correta="c">
+    <div class="cabecalho"><div class="numero">9</div><span class="tema-tag">Ploidia</span></div>
+    <div class="enunciado">As células do corpo (somáticas), que têm os cromossomos aos pares, são chamadas de:</div>
+    <label class="alternativa"><input type="radio" name="q9" value="a">Haploides (n)</label>
+    <label class="alternativa"><input type="radio" name="q9" value="b">Gametas</label>
+    <label class="alternativa"><input type="radio" name="q9" value="c">Diploides (2n)</label>
+    <label class="alternativa"><input type="radio" name="q9" value="d">Procarióticas</label>
+    <div class="explicacao correta-exp" data-alt="c"><strong>✅ Correta (c):</strong> células do corpo têm cromossomos aos pares → diploides (2n).</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Haploides (n) são os gametas, que têm só metade do conjunto.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ Gametas são as células sexuais (haploides), não as do corpo.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Procarióticas é um tipo de célula sem núcleo organizado; não é sobre ploidia.</div>
+  </div>
+
+  <div class="questao bio" data-questao="10" data-correta="a">
+    <div class="cabecalho"><div class="numero">10</div><span class="tema-tag">Mitose</span></div>
+    <div class="enunciado">A mitose forma quantas células-filhas e como elas são em relação à célula-mãe?</div>
+    <label class="alternativa"><input type="radio" name="q10" value="a">2 células idênticas à célula-mãe</label>
+    <label class="alternativa"><input type="radio" name="q10" value="b">4 células diferentes</label>
+    <label class="alternativa"><input type="radio" name="q10" value="c">2 células com metade dos cromossomos</label>
+    <label class="alternativa"><input type="radio" name="q10" value="d">4 células idênticas</label>
+    <div class="explicacao correta-exp" data-alt="a"><strong>✅ Correta (a):</strong> mitose = 2 células-filhas idênticas (divisão equacional). Serve para crescer e reparar tecidos.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ 4 células diferentes é a MEIOSE, não a mitose.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ Reduzir pela metade é meiose. A mitose mantém o número.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ A mitose forma 2 (não 4) células.</div>
+  </div>
+
+  <div class="questao bio" data-questao="11" data-correta="d">
+    <div class="cabecalho"><div class="numero">11</div><span class="tema-tag">Meiose</span></div>
+    <div class="enunciado">A meiose é a divisão usada para produzir gametas. Ela forma:</div>
+    <label class="alternativa"><input type="radio" name="q11" value="a">2 células idênticas e diploides</label>
+    <label class="alternativa"><input type="radio" name="q11" value="b">1 célula gigante</label>
+    <label class="alternativa"><input type="radio" name="q11" value="c">2 células haploides iguais</label>
+    <label class="alternativa"><input type="radio" name="q11" value="d">4 células haploides (n) e diferentes da célula-mãe</label>
+    <div class="explicacao correta-exp" data-alt="d"><strong>✅ Correta (d):</strong> meiose = 4 células haploides e diferentes (divisão reducional). Vira gameta.</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ 2 idênticas e diploides é a MITOSE.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ A meiose não forma uma célula gigante.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ São 4 células (não 2) e elas são diferentes entre si.</div>
+  </div>
+
+  <div class="questao bio" data-questao="12" data-correta="b">
+    <div class="cabecalho"><div class="numero">12</div><span class="tema-tag">Crossing-over</span></div>
+    <div class="enunciado">O crossing-over (permutação), que acontece na meiose, serve principalmente para:</div>
+    <label class="alternativa"><input type="radio" name="q12" value="a">Reduzir o tamanho da célula</label>
+    <label class="alternativa"><input type="radio" name="q12" value="b">Aumentar a variabilidade genética (trocar genes entre cromossomos)</label>
+    <label class="alternativa"><input type="radio" name="q12" value="c">Fazer cópias idênticas dos cromossomos</label>
+    <label class="alternativa"><input type="radio" name="q12" value="d">Juntar dois gametas</label>
+    <div class="explicacao correta-exp" data-alt="b"><strong>✅ Correta (b):</strong> cromossomos homólogos trocam pedaços (genes), aumentando a variabilidade genética.</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Não tem a ver com o tamanho da célula.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ Fazer cópias idênticas é a replicação; o crossing-over justamente "embaralha".</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Juntar gametas é a fecundação, não o crossing-over.</div>
+  </div>
+
+  <div class="questao bio" data-questao="13" data-correta="c">
+    <div class="cabecalho"><div class="numero">13</div><span class="tema-tag">Fecundação</span></div>
+    <div class="enunciado">A célula formada pela união do espermatozoide com o ovócito na fecundação chama-se:</div>
+    <label class="alternativa"><input type="radio" name="q13" value="a">Mórula</label>
+    <label class="alternativa"><input type="radio" name="q13" value="b">Gameta</label>
+    <label class="alternativa"><input type="radio" name="q13" value="c">Zigoto (2n)</label>
+    <label class="alternativa"><input type="radio" name="q13" value="d">Blastômero</label>
+    <div class="explicacao correta-exp" data-alt="c"><strong>✅ Correta (c):</strong> a fusão dos dois gametas forma o zigoto (célula-ovo), que é diploide (2n).</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ A mórula só aparece depois, quando o zigoto já se dividiu várias vezes.</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ Gametas são as células ANTES de se unirem.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Blastômeros são as células da fase de segmentação, depois do zigoto.</div>
+  </div>
+
+  <div class="questao bio" data-questao="14" data-correta="a">
+    <div class="cabecalho"><div class="numero">14</div><span class="tema-tag">Embriologia</span></div>
+    <div class="enunciado">Qual é a ordem correta das 3 fases do desenvolvimento embrionário?</div>
+    <label class="alternativa"><input type="radio" name="q14" value="a">Segmentação → Gastrulação → Organogênese</label>
+    <label class="alternativa"><input type="radio" name="q14" value="b">Gastrulação → Segmentação → Organogênese</label>
+    <label class="alternativa"><input type="radio" name="q14" value="c">Organogênese → Gastrulação → Segmentação</label>
+    <label class="alternativa"><input type="radio" name="q14" value="d">Segmentação → Organogênese → Gastrulação</label>
+    <div class="explicacao correta-exp" data-alt="a"><strong>✅ Correta (a):</strong> primeiro a segmentação (mórula/blástula), depois a gastrulação (gástrula), por fim a organogênese (nêurula).</div>
+    <div class="explicacao errada-exp" data-alt="b">❌ A segmentação vem ANTES da gastrulação.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ Está totalmente invertido.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ A organogênese é a ÚLTIMA fase, não a do meio.</div>
+  </div>
+
+  <div class="questao bio" data-questao="15" data-correta="b">
+    <div class="cabecalho"><div class="numero">15</div><span class="tema-tag">Gêmeos</span></div>
+    <div class="enunciado">Os gêmeos monozigóticos (idênticos) se formam a partir de:</div>
+    <label class="alternativa"><input type="radio" name="q15" value="a">Dois zigotos diferentes (2 óvulos + 2 espermatozoides)</label>
+    <label class="alternativa"><input type="radio" name="q15" value="b">Um único zigoto que se separa em dois embriões</label>
+    <label class="alternativa"><input type="radio" name="q15" value="c">Dois óvulos e um espermatozoide</label>
+    <label class="alternativa"><input type="radio" name="q15" value="d">Um óvulo sem fecundação</label>
+    <div class="explicacao correta-exp" data-alt="b"><strong>✅ Correta (b):</strong> "mono" = 1 zigoto que se divide em dois → mesmo DNA → gêmeos idênticos.</div>
+    <div class="explicacao errada-exp" data-alt="a">❌ Isso descreve os gêmeos DIZIGÓTICOS (fraternos), que são diferentes.</div>
+    <div class="explicacao errada-exp" data-alt="c">❌ Não existe essa combinação para gêmeos idênticos.</div>
+    <div class="explicacao errada-exp" data-alt="d">❌ Sem fecundação não há embrião.</div>
+  </div>
+
+  <div class="botao-enviar-wrap">
+    <button id="botao-enviar" disabled onclick="enviarQuiz()">📨 Enviar Quiz</button>
+  </div>
+
+  <div class="resultado">
+    <div class="placar"><span id="acertos">0</span> / 15</div>
+    <div class="msg" id="mensagem-resultado"></div>
+  </div>
+
+  <footer class="rodape">🧪 Quiz de Ciências — Química caps. 3 e 4 + Biologia cap. 3 — 9º ano</footer>
+</div>
+
+<script>
+  const CHAVE = 'quiz_ciencias_atomo_vida_v1';
+  const TOTAL = 15;
+  const PREFIXO_CODIGO = 'MED';
+  let enviado = false;
+  let codigoGerado = null;
+
+  function gerarCodigo(acertos) {
+    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sem I e O
+    const yy = letras[Math.floor(Math.random()*letras.length)] + letras[Math.floor(Math.random()*letras.length)];
+    return PREFIXO_CODIGO + '-' + acertos.toString().padStart(2,'0') + '-' + yy;
+  }
+  function calcularAcertos() {
+    let a = 0;
+    document.querySelectorAll('.questao').forEach(q => {
+      const sel = document.querySelector('input[name="q'+q.dataset.questao+'"]:checked');
+      if (sel && sel.value === q.dataset.correta) a++;
+    });
+    return a;
+  }
+  function obterEstado() {
+    try { const d = localStorage.getItem(CHAVE); if(!d) return {respostas:{},enviado:false,gabaritoLiberado:false,data:null}; return JSON.parse(d); }
+    catch(e){ return {respostas:{},enviado:false,gabaritoLiberado:false,data:null}; }
+  }
+  function salvar(estado){ estado.data = new Date().toISOString(); localStorage.setItem(CHAVE, JSON.stringify(estado)); atualizarInfoSalvamento(estado.data); }
+  function atualizarInfoSalvamento(dataISO){
+    const info = document.getElementById('info-salvamento');
+    if (dataISO){ const d=new Date(dataISO); info.innerHTML = '💾 Último salvamento: <strong>'+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</strong>'; }
+    else info.innerHTML = '💾 Nenhum progresso salvo ainda. Boa sorte! ⚛️';
+  }
+  function atualizarBarra(){
+    const r = document.querySelectorAll('.questao input[type="radio"]:checked').length;
+    document.getElementById('contador-resp').textContent = r;
+    document.getElementById('barra-resp').style.width = (r/TOTAL*100)+'%';
+    document.getElementById('botao-enviar').disabled = (r < TOTAL);
+    document.querySelectorAll('.questao').forEach(q => { if(document.querySelector('input[name="q'+q.dataset.questao+'"]:checked')) q.classList.add('respondida'); });
+  }
+  document.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      if (enviado) return;
+      const q = radio.closest('.questao');
+      q.querySelectorAll('.alternativa').forEach(a => a.classList.remove('selecionada'));
+      radio.closest('.alternativa').classList.add('selecionada');
+      const estado = obterEstado(); estado.respostas['q'+q.dataset.questao] = radio.value; salvar(estado); atualizarBarra();
+    });
+  });
+  function enviarQuiz(){
+    if (enviado) return; enviado = true; document.body.classList.add('enviado');
+    document.querySelectorAll('.questao').forEach(q => {
+      const correta = q.dataset.correta;
+      const sel = document.querySelector('input[name="q'+q.dataset.questao+'"]:checked');
+      q.querySelectorAll('.alternativa').forEach(alt => {
+        const val = alt.querySelector('input').value;
+        if (val === correta) alt.classList.add('correta');
+        if (sel && val === sel.value && val !== correta) alt.classList.add('errada');
+      });
+    });
+    const acertos = calcularAcertos();
+    codigoGerado = gerarCodigo(acertos);
+    document.getElementById('codigo-display').textContent = codigoGerado;
+    document.getElementById('input-codigo').placeholder = codigoGerado;
+    const estado = obterEstado(); estado.enviado = true; estado.codigo = codigoGerado; estado.acertos = acertos; salvar(estado);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  function liberarGabarito(){
+    const input = document.getElementById('input-codigo').value.trim().toUpperCase();
+    if (input === codigoGerado){
+      document.body.classList.add('gabarito-liberado');
+      const estado = obterEstado(); estado.gabaritoLiberado = true; salvar(estado);
+      const acertos = estado.acertos != null ? estado.acertos : calcularAcertos();
+      document.getElementById('acertos').textContent = acertos;
+      const pct = acertos/TOTAL*100; let msg='';
+      if (pct===100) msg='🌟 Perfeito! Você dominou todo o conteúdo!';
+      else if (pct>=80) msg='🧬 Muito bem! Está quase tudo dominado.';
+      else if (pct>=60) msg='⚗️ Bom! Revise as questões que errou.';
+      else if (pct>=40) msg='🌱 Vamos com calma. Volte ao Resumo e à Leitura Guiada.';
+      else msg='💪 Não desanime! Releia a Leitura Guiada e tente de novo.';
+      document.getElementById('mensagem-resultado').textContent = msg;
+    } else {
+      document.getElementById('erro-codigo').style.display='block';
+      setTimeout(()=>document.getElementById('erro-codigo').style.display='none',3000);
+    }
+  }
+  function exportarProgresso(){
+    const blob = new Blob([JSON.stringify(obterEstado(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ciencias_quiz_progresso.json'; a.click(); URL.revokeObjectURL(url);
+  }
+  function importarProgresso(ev){
+    const arq=ev.target.files[0]; if(!arq)return; const fr=new FileReader();
+    fr.onload=(e)=>{ try{ JSON.parse(e.target.result); localStorage.setItem(CHAVE,e.target.result); location.reload(); }catch(err){ alert('Arquivo inválido.'); } };
+    fr.readAsText(arq);
+  }
+  function zerarTudo(){ if(confirm('Tem certeza que quer zerar TODO o progresso? Não dá para desfazer.')){ localStorage.removeItem(CHAVE); location.reload(); } }
+
+  function restaurar(){
+    const estado = obterEstado();
+    Object.keys(estado.respostas||{}).forEach(k => {
+      const r=document.querySelector('input[name="'+k+'"][value="'+estado.respostas[k]+'"]');
+      if(r){ r.checked=true; r.closest('.alternativa').classList.add('selecionada'); }
+    });
+    atualizarBarra();
+    atualizarInfoSalvamento(estado.data);
+    if (estado.enviado){
+      enviado=true; document.body.classList.add('enviado');
+      document.querySelectorAll('.questao').forEach(q => {
+        const correta=q.dataset.correta; const sel=document.querySelector('input[name="q'+q.dataset.questao+'"]:checked');
+        q.querySelectorAll('.alternativa').forEach(alt=>{ const val=alt.querySelector('input').value;
+          if(val===correta)alt.classList.add('correta'); if(sel&&val===sel.value&&val!==correta)alt.classList.add('errada'); });
+      });
+      codigoGerado = estado.codigo || gerarCodigo(estado.acertos||calcularAcertos());
+      if(!estado.codigo){ estado.codigo=codigoGerado; salvar(estado); }
+      document.getElementById('codigo-display').textContent = codigoGerado;
+      document.getElementById('input-codigo').placeholder = codigoGerado;
+      if (estado.gabaritoLiberado){
+        document.body.classList.add('gabarito-liberado');
+        const acertos = estado.acertos!=null?estado.acertos:calcularAcertos();
+        document.getElementById('acertos').textContent = acertos;
+        const pct=acertos/TOTAL*100; let msg='';
+        if(pct===100)msg='🌟 Perfeito! Você dominou todo o conteúdo!';
+        else if(pct>=80)msg='🧬 Muito bem! Está quase tudo dominado.';
+        else if(pct>=60)msg='⚗️ Bom! Revise as questões que errou.';
+        else if(pct>=40)msg='🌱 Vamos com calma. Volte ao Resumo e à Leitura Guiada.';
+        else msg='💪 Não desanime! Releia a Leitura Guiada e tente de novo.';
+        document.getElementById('mensagem-resultado').textContent = msg;
+      }
+    }
+  }
+  document.addEventListener('DOMContentLoaded', restaurar);
+</script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📝 Resumo — Ciências 9º ano | Do Átomo à Vida</title>
+<style>
+  :root {
+    --quimica: #6c3fb5; --quimica-claro: #9b6fe0; --quimica-escuro: #4a2585;
+    --bio: #2d9a5f; --bio-claro: #5fc88a; --bio-escuro: #1c6b40;
+    --fundo: #f6f3fb; --branco: #fff; --texto: #2a2330; --cinza: #6b6675; --cinza-claro: #e6e1ee;
+    --amarelo-postit: #ffe9a3; --vermelho-alerta: #c2392b; --laranja: #e07a00; --azul-info: #2c6aa8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Trebuchet MS','Segoe UI',Tahoma,sans-serif;
+    background: radial-gradient(circle at 8% 5%, rgba(108,63,181,0.10), transparent 35%),
+                radial-gradient(circle at 92% 95%, rgba(45,154,95,0.12), transparent 38%), var(--fundo);
+    color: var(--texto); line-height: 1.6; padding: 16px; min-height: 100vh;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+
+  header.topo {
+    background: linear-gradient(115deg, var(--quimica), var(--quimica-claro) 50%, var(--bio));
+    color: white; padding: 30px 24px; border-radius: 18px; text-align: center;
+    box-shadow: 0 8px 22px rgba(74,37,133,0.3); margin-bottom: 18px;
+  }
+  header.topo h1 { font-size: 2em; margin-bottom: 6px; }
+  header.topo p { opacity: 0.96; }
+
+  .indice { background: white; border-radius: 14px; padding: 18px 22px; margin-bottom: 22px; box-shadow: 0 3px 10px rgba(0,0,0,0.07); }
+  .indice h3 { color: var(--quimica-escuro); margin-bottom: 10px; }
+  .indice .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .indice a { text-decoration: none; background: var(--fundo); color: var(--quimica-escuro); padding: 7px 13px; border-radius: 20px; font-size: 0.88em; border: 1px solid var(--cinza-claro); }
+  .indice a:hover { background: var(--quimica); color: white; }
+  .indice a.bio { color: var(--bio-escuro); }
+  .indice a.bio:hover { background: var(--bio); color: white; }
+
+  .secao { background: white; border-radius: 16px; padding: 24px; margin-bottom: 22px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+  .secao > h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 3px solid; }
+  .secao.q > h2 { color: var(--quimica-escuro); border-color: var(--quimica-claro); }
+  .secao.b > h2 { color: var(--bio-escuro); border-color: var(--bio-claro); }
+  .secao h3 { margin: 16px 0 8px; }
+  .secao.q h3 { color: var(--quimica); }
+  .secao.b h3 { color: var(--bio); }
+  .secao p { margin-bottom: 10px; }
+  .secao strong { color: var(--quimica-escuro); }
+  .secao.b strong { color: var(--bio-escuro); }
+
+  .card-conteudo { background: var(--fundo); border-radius: 12px; padding: 16px 18px; margin: 12px 0; border-left: 5px solid var(--quimica-claro); }
+  .secao.b .card-conteudo { border-left-color: var(--bio-claro); }
+
+  .tabela-resumo { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95em; }
+  .tabela-resumo th { background: var(--quimica); color: white; padding: 9px 12px; text-align: left; }
+  .secao.b .tabela-resumo th { background: var(--bio); }
+  .tabela-resumo td { padding: 9px 12px; border-bottom: 1px solid var(--cinza-claro); }
+  .tabela-resumo tr:nth-child(even) td { background: #faf9fc; }
+
+  /* Flip cards */
+  .flip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 14px; margin: 14px 0; }
+  .flip-card { background: transparent; height: 160px; perspective: 1000px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flip-card.virado .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .flip-front { background: linear-gradient(135deg, var(--quimica), var(--quimica-claro)); color: white; }
+  .secao.b .flip-front { background: linear-gradient(135deg, var(--bio), var(--bio-claro)); }
+  .flip-front h5 { font-size: 1.15em; margin-bottom: 6px; }
+  .flip-front .virar-dica { font-size: 0.8em; opacity: 0.85; margin-top: 8px; }
+  .flip-back { background: white; border: 2px solid var(--quimica-claro); color: var(--texto); transform: rotateY(180deg); font-size: 0.92em; }
+  .secao.b .flip-back { border-color: var(--bio-claro); }
+
+  .postit { background: var(--amarelo-postit); padding: 14px 18px 14px 16px; border-radius: 4px; margin: 14px 0; box-shadow: 2px 3px 8px rgba(0,0,0,0.12); transform: rotate(-0.5deg); position: relative; }
+  .postit strong { color: #8a5a00; }
+  .postit p { color: #5a4500; margin: 4px 0; }
+
+  .pegadinha { background: #fbe9e7; border: 2px solid var(--vermelho-alerta); border-radius: 12px; padding: 16px 18px; margin: 14px 0; position: relative; }
+  .pegadinha::before { content: "⚠️ PEGADINHA"; position: absolute; top: -12px; left: 16px; background: var(--vermelho-alerta); color: white; padding: 2px 12px; border-radius: 12px; font-size: 0.78em; font-weight: bold; }
+  .pegadinha p { color: #7a241a; margin-top: 6px; }
+
+  .glossario { background: #eef4fb; border-radius: 12px; padding: 16px 20px; margin: 14px 0; }
+  .glossario h4 { color: var(--azul-info); margin-bottom: 8px; }
+  .glossario dl dt { font-weight: bold; color: var(--azul-info); margin-top: 8px; }
+  .glossario dl dd { margin-left: 0; color: var(--texto); }
+
+  /* Quiz relâmpago */
+  .quiz-relampago { background: linear-gradient(135deg, #fff5e6, #ffe9cc); border-radius: 14px; padding: 20px; margin: 16px 0; border: 2px dashed var(--laranja); }
+  .quiz-relampago h4 { color: var(--laranja); margin-bottom: 12px; }
+  .qr-item { margin-bottom: 16px; }
+  .qr-item .pergunta { font-weight: bold; margin-bottom: 8px; }
+  .qr-item .opcoes { display: flex; flex-direction: column; gap: 7px; }
+  .qr-item .opcoes label { background: white; border: 2px solid var(--cinza-claro); border-radius: 8px; padding: 9px 13px; cursor: pointer; font-size: 0.93em; }
+  .qr-item .opcoes label:hover { border-color: var(--laranja); }
+  .qr-item .opcoes label.correta { border-color: var(--bio); background: #e3f4e9; }
+  .qr-item .opcoes label.errada { border-color: var(--vermelho-alerta); background: #fbe9e7; }
+  .qr-item .feedback { display: none; margin-top: 8px; font-size: 0.9em; font-weight: bold; }
+  .qr-item .feedback.visivel { display: block; }
+
+  .painel-progresso { background: white; border: 2px solid var(--quimica-claro); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  #info-salvamento { font-size: 0.9em; color: var(--quimica-escuro); flex: 1; min-width: 220px; }
+  .botoes-progresso { display: flex; gap: 8px; flex-wrap: wrap; }
+  .botoes-progresso button, .botoes-progresso label { background: var(--quimica); color: white; border: none; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 0.85em; font-family: inherit; }
+  .botoes-progresso button.aviso { background: var(--vermelho-alerta); }
+  #importar-input { display: none; }
+
+  .rodape { text-align: center; color: var(--cinza); font-size: 0.85em; padding: 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="topo">
+    <h1>📝 Resumo Interativo — Ciências</h1>
+    <p>9º ano · Biologia + Química · Tema: Do Átomo à Vida ⚛️→🧬</p>
+  </header>
+
+  <div class="painel-progresso">
+    <div id="info-salvamento">💾 Carregando…</div>
+    <div class="botoes-progresso">
+      <button onclick="exportarProgresso()">📥 Exportar</button>
+      <label for="importar-input">📤 Importar</label>
+      <input type="file" id="importar-input" accept=".json" onchange="importarProgresso(event)">
+      <button class="aviso" onclick="zerarTudo()">🗑️ Zerar tudo</button>
+    </div>
+  </div>
+
+  <div class="indice">
+    <h3>📚 Navegue pelo resumo</h3>
+    <div class="links">
+      <a href="#s1">⚛️ 1. Átomo</a>
+      <a href="#s2">🗂️ 2. Tabela periódica</a>
+      <a href="#s3">🏷️ 3. Tipos de elementos</a>
+      <a href="#s4">🪐 4. Camadas</a>
+      <a href="#s5">➡️ 5. Linus Pauling</a>
+      <a href="#s6">⚡ 6. Íons</a>
+      <a href="#s7" class="bio">🧬 7. Célula e ploidia</a>
+      <a href="#s8" class="bio">🔁 8. Mitose</a>
+      <a href="#s9" class="bio">✂️ 9. Meiose</a>
+      <a href="#s10" class="bio">💧 10. Fecundação</a>
+      <a href="#s11" class="bio">🐣 11. Embrião</a>
+      <a href="#s12" class="bio">👯 12. Gêmeos</a>
+      <a href="#quiz">⚡ Quiz relâmpago</a>
+    </div>
+  </div>
+
+  <!-- ===== QUÍMICA ===== -->
+  <div class="secao q" id="s1">
+    <h2>⚛️ 1. O átomo e suas partículas</h2>
+    <div class="card-conteudo">
+      <p>O átomo se divide em <strong>núcleo</strong> (centro) e <strong>eletrosfera</strong> (em volta).</p>
+    </div>
+    <table class="tabela-resumo">
+      <tr><th>Partícula</th><th>Carga</th><th>Onde fica</th></tr>
+      <tr><td>Próton</td><td>Positiva (+)</td><td>Núcleo</td></tr>
+      <tr><td>Nêutron</td><td>Sem carga</td><td>Núcleo</td></tr>
+      <tr><td>Elétron</td><td>Negativa (–)</td><td>Eletrosfera</td></tr>
+    </table>
+    <div class="postit"><strong>💡 Dica:</strong><p>Átomo neutro = mesmo número de prótons e elétrons. O número de prótons é a "identidade" do elemento.</p></div>
+  </div>
+
+  <div class="secao q" id="s2">
+    <h2>🗂️ 2. Tabela periódica</h2>
+    <p>Organiza mais de 118 elementos num quadro usado no mundo todo.</p>
+    <div class="flip-grid">
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Mendeleev</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p>Organizou em ordem de <strong>massa</strong> (1869) e viu propriedades se repetindo. Ideia ANTIGA.</p></div>
+      </div></div>
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Moseley</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p>Mudou para a ordem por <strong>número atômico</strong> (prótons). É o critério usado HOJE.</p></div>
+      </div></div>
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Períodos</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p>São as <strong>7 linhas</strong> horizontais (também chamadas séries).</p></div>
+      </div></div>
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Grupos / Famílias</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p>São as <strong>18 colunas</strong>. Elementos da mesma família têm propriedades parecidas.</p></div>
+      </div></div>
+    </div>
+    <div class="pegadinha"><p>A tabela de hoje NÃO está em ordem de massa! É por <strong>número atômico</strong> (Moseley). Não troque os dois cientistas.</p></div>
+  </div>
+
+  <div class="secao q" id="s3">
+    <h2>🏷️ 3. Tipos de elementos</h2>
+    <table class="tabela-resumo">
+      <tr><th>Grupo</th><th>Como é</th><th>Elétrons</th></tr>
+      <tr><td><strong>Metais</strong></td><td>Brilho, bons condutores, sólidos (exceto mercúrio)</td><td>Perdem → cátions (+)</td></tr>
+      <tr><td><strong>Ametais</strong></td><td>Maus condutores, têm cor, vários estados</td><td>Ganham → ânions (–)</td></tr>
+      <tr><td><strong>Gases nobres</strong></td><td>Pouco reativos, não se combinam</td><td>Estáveis</td></tr>
+    </table>
+    <div class="postit"><strong>💡 Casos especiais:</strong><p><strong>Hidrogênio</strong>: o mais simples (Z=1), o mais abundante do universo. <strong>Artificiais</strong>: feitos em laboratório, Z geralmente acima de 92, instáveis.</p></div>
+    <div class="postit"><strong>🧠 Macete:</strong><p>Metal = Mão aberta (perde). Ametal = Agarrado (ganha).</p></div>
+  </div>
+
+  <div class="secao q" id="s4">
+    <h2>🪐 4. Camadas da eletrosfera</h2>
+    <p>Os elétrons se organizam em <strong>7 camadas</strong> (níveis de energia): K, L, M, N, O, P, Q.</p>
+    <table class="tabela-resumo">
+      <tr><th>Camada</th><th>K</th><th>L</th><th>M</th><th>N</th><th>O</th><th>P</th><th>Q</th></tr>
+      <tr><td><strong>Máx. elétrons</strong></td><td>2</td><td>8</td><td>18</td><td>32</td><td>32</td><td>18</td><td>8</td></tr>
+    </table>
+    <div class="card-conteudo"><p><strong>Camada de valência</strong> = a última camada que tem elétrons (a mais externa). É ela que define o comportamento do átomo.</p></div>
+    <div class="pegadinha"><p>A camada de valência NÃO é sempre a Q! É a última que TEM elétrons — pode ser K, L, M…</p></div>
+  </div>
+
+  <div class="secao q" id="s5">
+    <h2>➡️ 5. Diagrama de Linus Pauling</h2>
+    <p>Dentro das camadas há <strong>subníveis</strong>: s, p, d, f. O diagrama mostra a ordem de preenchimento (do menor para o maior nível de energia, seguindo as diagonais).</p>
+    <table class="tabela-resumo">
+      <tr><th>Subnível</th><th>s</th><th>p</th><th>d</th><th>f</th></tr>
+      <tr><td><strong>Máx. elétrons</strong></td><td>2</td><td>6</td><td>10</td><td>14</td></tr>
+    </table>
+    <div class="card-conteudo"><p>Início da ordem: 1s → 2s → 2p → 3s → 3p → <strong>4s → 3d</strong> → 4p → …</p></div>
+    <div class="pegadinha"><p>O <strong>4s vem ANTES do 3d</strong>! A ordem não é a "natural" dos números. Sempre siga as diagonais do diagrama.</p></div>
+  </div>
+
+  <div class="secao q" id="s6">
+    <h2>⚡ 6. Íons</h2>
+    <div class="flip-grid">
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Cátion</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p>Átomo que <strong>perdeu</strong> elétrons → fica <strong>positivo (+)</strong>. Ex.: Li⁺. Metais viram cátions.</p></div>
+      </div></div>
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Ânion</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p>Átomo que <strong>ganhou</strong> elétrons → fica <strong>negativo (–)</strong>. Ex.: O²⁻. Ametais viram ânions.</p></div>
+      </div></div>
+    </div>
+    <div class="postit"><strong>💡 Memorize:</strong><p>cáTION = posiTIVO. Ânion ganhou e ficou negativo. A carga vai no canto de cima do símbolo.</p></div>
+  </div>
+
+  <!-- ===== BIOLOGIA ===== -->
+  <div class="secao b" id="s7">
+    <h2>🧬 7. Célula e ploidia</h2>
+    <p>Quando os átomos se organizam, formam moléculas e depois <strong>células</strong> — onde a química vira vida!</p>
+    <table class="tabela-resumo">
+      <tr><th>Tipo</th><th>Cromossomos</th><th>Exemplo</th></tr>
+      <tr><td><strong>Diploide (2n)</strong></td><td>Aos pares</td><td>Células do corpo (somáticas)</td></tr>
+      <tr><td><strong>Haploide (n)</strong></td><td>Metade do conjunto</td><td>Gametas (óvulo, espermatozoide)</td></tr>
+    </table>
+    <div class="postit"><strong>💡 Truque:</strong><p>diploide = "duplo" = 2n. Haploide = "metade" = n. Nos humanos, n = 23 cromossomos.</p></div>
+  </div>
+
+  <div class="secao b" id="s8">
+    <h2>🔁 8. Mitose</h2>
+    <div class="card-conteudo"><p><strong>Divisão equacional (E!)</strong>: 1 célula-mãe → <strong>2 células-filhas IDÊNTICAS</strong> (2n → 2n).</p></div>
+    <h3>Para que serve?</h3>
+    <p>Crescimento do corpo · reposição e regeneração de tecidos (cicatrizar) · reprodução assexuada de alguns seres.</p>
+    <div class="postit"><strong>💡 Para gravar:</strong><p>miTose = Tudo igual. Células do corpo (somáticas) usam mitose.</p></div>
+  </div>
+
+  <div class="secao b" id="s9">
+    <h2>✂️ 9. Meiose e crossing-over</h2>
+    <div class="card-conteudo"><p><strong>Divisão reducional (R!)</strong>: 1 célula-mãe → <strong>4 células-filhas DIFERENTES e haploides</strong> (n). Acontece em 2 etapas (meiose I e meiose II). Faz os gametas.</p></div>
+    <h3>Crossing-over</h3>
+    <p>No início da meiose I, cromossomos homólogos <strong>trocam pedaços (genes)</strong> entre si. Isso <strong>aumenta a variabilidade genética</strong>.</p>
+    <div class="pegadinha"><p>Mitose = 2 IGUAIS (2n). Meiose = 4 DIFERENTES (n). E crossing-over SÓ na meiose!</p></div>
+  </div>
+
+  <div class="secao b" id="s10">
+    <h2>💧 10. Fecundação</h2>
+    <div class="card-conteudo"><p>Espermatozoide (n) + ovócito (n) → fusão dos núcleos → <strong>zigoto (2n)</strong>, a primeira célula do novo ser. Depois o zigoto se divide por <strong>mitose</strong> para virar embrião.</p></div>
+    <div class="postit"><strong>💡 Sequência-chave:</strong><p>Meiose → gametas (n) → fecundação → zigoto (2n) → mitoses → embrião. Meiose ANTES, mitose DEPOIS.</p></div>
+    <p>Na espécie humana: até a 8ª semana = embrião; a partir da 9ª semana = <strong>feto</strong>.</p>
+  </div>
+
+  <div class="secao b" id="s11">
+    <h2>🐣 11. Fases do desenvolvimento do embrião</h2>
+    <table class="tabela-resumo">
+      <tr><th>Fase</th><th>O que forma</th><th>Destaque</th></tr>
+      <tr><td>1ª — Segmentação</td><td>Mórula e blástula</td><td>Início da multicelularidade (blastômeros)</td></tr>
+      <tr><td>2ª — Gastrulação</td><td>Gástrula</td><td>Folhetos embrionários (ectoderme e endoderme)</td></tr>
+      <tr><td>3ª — Organogênese</td><td>Nêurula</td><td>Tubo neural (sistema nervoso) e notocorda</td></tr>
+    </table>
+    <div class="postit"><strong>💡 Ordem:</strong><p>"S-G-O": Segmentação → Gastrulação → Organogênese. O sistema nervoso surge na organogênese. Modelo de estudo: o anfioxo.</p></div>
+  </div>
+
+  <div class="secao b" id="s12">
+    <h2>👯 12. Formação de gêmeos</h2>
+    <div class="flip-grid">
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Monozigóticos<br>(idênticos)</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p><strong>1 zigoto</strong> que se separa em dois. Mesmo DNA (univitelinos). 1 óvulo + 1 espermatozoide.</p></div>
+      </div></div>
+      <div class="flip-card" onclick="this.classList.toggle('virado')"><div class="flip-inner">
+        <div class="flip-front"><h5>Dizigóticos<br>(fraternos)</h5><div class="virar-dica">toque para ver</div></div>
+        <div class="flip-back"><p><strong>2 zigotos</strong> diferentes. DNA diferente (bivitelinos). 2 óvulos + 2 espermatozoides.</p></div>
+      </div></div>
+    </div>
+    <div class="postit"><strong>💡 Truque dos números:</strong><p>"Mono" = 1 → idênticos. "Di" = 2 → diferentes (fraternos).</p></div>
+    <div class="glossario">
+      <h4>📖 Glossário rápido</h4>
+      <dl>
+        <dt>Xifópagos (siameses)</dt><dd>Gêmeos idênticos unidos por alguma parte do corpo.</dd>
+        <dt>Gêmeos parasitas</dt><dd>Quando um deles não se forma completamente. Ocorre nos monozigóticos.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <!-- QUIZ RELÂMPAGO -->
+  <div class="secao" id="quiz" style="border-top:5px solid var(--laranja);">
+    <h2 style="color:var(--laranja);border-color:var(--laranja);">⚡ Quiz relâmpago (treino rápido)</h2>
+    <p style="color:var(--cinza);">Responda para conferir na hora. Suas respostas ficam salvas.</p>
+    <div class="quiz-relampago">
+      <div class="qr-item" data-qr="1" data-correta="b">
+        <div class="pergunta">1. Quem propôs organizar a tabela por número atômico?</div>
+        <div class="opcoes">
+          <label data-v="a"><input type="radio" name="qr1" value="a"> Mendeleev</label>
+          <label data-v="b"><input type="radio" name="qr1" value="b"> Moseley</label>
+          <label data-v="c"><input type="radio" name="qr1" value="c"> Linus Pauling</label>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="qr-item" data-qr="2" data-correta="a">
+        <div class="pergunta">2. Um átomo que GANHA elétrons vira:</div>
+        <div class="opcoes">
+          <label data-v="a"><input type="radio" name="qr2" value="a"> Ânion (–)</label>
+          <label data-v="b"><input type="radio" name="qr2" value="b"> Cátion (+)</label>
+          <label data-v="c"><input type="radio" name="qr2" value="c"> Gás nobre</label>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="qr-item" data-qr="3" data-correta="c">
+        <div class="pergunta">3. A divisão que forma 4 células diferentes e haploides é a:</div>
+        <div class="opcoes">
+          <label data-v="a"><input type="radio" name="qr3" value="a"> Mitose</label>
+          <label data-v="b"><input type="radio" name="qr3" value="b"> Fecundação</label>
+          <label data-v="c"><input type="radio" name="qr3" value="c"> Meiose</label>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="qr-item" data-qr="4" data-correta="b">
+        <div class="pergunta">4. Em qual fase do embrião surge o sistema nervoso?</div>
+        <div class="opcoes">
+          <label data-v="a"><input type="radio" name="qr4" value="a"> Segmentação</label>
+          <label data-v="b"><input type="radio" name="qr4" value="b"> Organogênese</label>
+          <label data-v="c"><input type="radio" name="qr4" value="c"> Gastrulação</label>
+        </div>
+        <div class="feedback"></div>
+      </div>
+      <div class="qr-item" data-qr="5" data-correta="a">
+        <div class="pergunta">5. Gêmeos idênticos (monozigóticos) vêm de:</div>
+        <div class="opcoes">
+          <label data-v="a"><input type="radio" name="qr5" value="a"> 1 zigoto que se divide</label>
+          <label data-v="b"><input type="radio" name="qr5" value="b"> 2 zigotos diferentes</label>
+          <label data-v="c"><input type="radio" name="qr5" value="c"> 2 óvulos e 1 espermatozoide</label>
+        </div>
+        <div class="feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="rodape">📝 Resumo de Ciências — Química caps. 3 e 4 + Biologia cap. 3 — 9º ano</footer>
+</div>
+
+<script>
+  const CHAVE = 'resumo_ciencias_atomo_vida_v1';
+  let estado = { flips: [], qr: {}, data: null };
+
+  // Flip cards (salva quais estão virados)
+  document.querySelectorAll('.flip-card').forEach((c, i) => {
+    c.dataset.idx = i;
+    c.addEventListener('click', () => {
+      const idx = parseInt(c.dataset.idx);
+      if (c.classList.contains('virado')) { if(!estado.flips.includes(idx)) estado.flips.push(idx); }
+      else { estado.flips = estado.flips.filter(x => x !== idx); }
+      salvar();
+    });
+  });
+
+  // Quiz relâmpago
+  const FEEDBACK_OK = ['🌟 Isso mesmo!','✅ Correto!','🎯 Acertou!'];
+  document.querySelectorAll('.qr-item input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const item = radio.closest('.qr-item');
+      const correta = item.dataset.correta;
+      const escolha = radio.value;
+      item.querySelectorAll('.opcoes label').forEach(l => l.classList.remove('correta','errada'));
+      item.querySelector('.opcoes label[data-v="'+correta+'"]').classList.add('correta');
+      if (escolha !== correta) item.querySelector('.opcoes label[data-v="'+escolha+'"]').classList.add('errada');
+      const fb = item.querySelector('.feedback');
+      fb.classList.add('visivel');
+      if (escolha === correta) { fb.textContent = FEEDBACK_OK[Math.floor(Math.random()*3)]; fb.style.color = 'var(--bio)'; }
+      else { fb.textContent = '❌ A resposta certa está em verde. Revise a seção!'; fb.style.color = 'var(--vermelho-alerta)'; }
+      estado.qr['qr'+item.dataset.qr] = escolha;
+      salvar();
+    });
+  });
+
+  function salvar(){ estado.data = new Date().toISOString(); localStorage.setItem(CHAVE, JSON.stringify(estado)); atualizarInfo(); }
+  function atualizarInfo(){
+    const info = document.getElementById('info-salvamento');
+    if (estado.data){ const d=new Date(estado.data); info.innerHTML = '💾 Último salvamento: <strong>'+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</strong>'; }
+    else info.innerHTML = '💾 Suas respostas e cartões virados ficam salvos automaticamente.';
+  }
+  function restaurar(){
+    try {
+      const d = localStorage.getItem(CHAVE); if(!d){ atualizarInfo(); return; }
+      estado = JSON.parse(d); estado.flips = estado.flips||[]; estado.qr = estado.qr||{};
+      estado.flips.forEach(i => { const c=document.querySelector('.flip-card[data-idx="'+i+'"]'); if(c)c.classList.add('virado'); });
+      Object.keys(estado.qr).forEach(k => {
+        const num = k.replace('qr','');
+        const item = document.querySelector('.qr-item[data-qr="'+num+'"]'); if(!item)return;
+        const escolha = estado.qr[k]; const correta = item.dataset.correta;
+        const radio = item.querySelector('input[value="'+escolha+'"]'); if(radio)radio.checked=true;
+        item.querySelector('.opcoes label[data-v="'+correta+'"]').classList.add('correta');
+        if(escolha!==correta) item.querySelector('.opcoes label[data-v="'+escolha+'"]').classList.add('errada');
+        const fb=item.querySelector('.feedback'); fb.classList.add('visivel');
+        if(escolha===correta){ fb.textContent='✅ Correto!'; fb.style.color='var(--bio)'; }
+        else { fb.textContent='❌ A resposta certa está em verde. Revise a seção!'; fb.style.color='var(--vermelho-alerta)'; }
+      });
+      atualizarInfo();
+    } catch(e){ console.error(e); }
+  }
+  function exportarProgresso(){
+    const blob=new Blob([JSON.stringify(estado,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ciencias_resumo_progresso.json'; a.click(); URL.revokeObjectURL(url);
+  }
+  function importarProgresso(ev){
+    const arq=ev.target.files[0]; if(!arq)return; const fr=new FileReader();
+    fr.onload=(e)=>{ try{ JSON.parse(e.target.result); localStorage.setItem(CHAVE,e.target.result); location.reload(); }catch(err){ alert('Arquivo inválido.'); } };
+    fr.readAsText(arq);
+  }
+  function zerarTudo(){ if(confirm('Zerar todo o progresso deste resumo?')){ localStorage.removeItem(CHAVE); location.reload(); } }
+  document.addEventListener('DOMContentLoaded', restaurar);
+</script>
+</body>
+</html>

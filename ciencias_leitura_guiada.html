@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📖 Leitura Guiada — Ciências 9º ano | Do Átomo à Vida</title>
+<style>
+  :root {
+    --quimica: #6c3fb5;        /* roxo química */
+    --quimica-claro: #9b6fe0;
+    --quimica-escuro: #4a2585;
+    --bio: #2d9a5f;            /* verde vida */
+    --bio-claro: #5fc88a;
+    --bio-escuro: #1c6b40;
+    --header1: #6c3fb5;
+    --header2: #2d9a5f;
+    --fundo: #f6f3fb;
+    --branco: #ffffff;
+    --texto: #2a2330;
+    --cinza: #6b6675;
+    --cinza-claro: #e6e1ee;
+    --amarelo-postit: #ffe9a3;
+    --vermelho: #c2392b;
+    --laranja: #e07a00;
+    --azul-info: #2c6aa8;
+    --bloqueado: #c7bfd6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(108,63,181,0.10), transparent 35%),
+      radial-gradient(circle at 88% 92%, rgba(45,154,95,0.12), transparent 38%),
+      var(--fundo);
+    color: var(--texto);
+    line-height: 1.65;
+    padding: 16px;
+    min-height: 100vh;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  header.topo {
+    background: linear-gradient(115deg, var(--quimica) 0%, var(--quimica-claro) 45%, var(--bio-claro) 60%, var(--bio) 100%);
+    color: white;
+    padding: 30px 24px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 8px 22px rgba(74,37,133,0.30);
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  header.topo::after {
+    content: "⚛️ → 🧬 → 🐣";
+    position: absolute;
+    font-size: 7em;
+    opacity: 0.08;
+    bottom: -22px;
+    right: 10px;
+    white-space: nowrap;
+  }
+  header.topo h1 { font-size: 2em; margin-bottom: 8px; letter-spacing: 0.5px; }
+  header.topo .sub { opacity: 0.97; font-size: 1.08em; }
+  header.topo .jornada {
+    margin-top: 14px;
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 7px 16px;
+    border-radius: 30px;
+    font-size: 0.95em;
+    font-weight: bold;
+  }
+
+  .painel-progresso {
+    background: white;
+    border: 2px solid var(--quimica-claro);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #info-salvamento { font-size: 0.92em; color: var(--quimica-escuro); flex: 1; min-width: 220px; }
+  .botoes-progresso { display: flex; gap: 8px; flex-wrap: wrap; }
+  .botoes-progresso button, .botoes-progresso label {
+    background: var(--quimica);
+    color: white;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85em;
+    font-family: inherit;
+  }
+  .botoes-progresso button:hover, .botoes-progresso label:hover { background: var(--quimica-escuro); }
+  .botoes-progresso button.aviso { background: var(--vermelho); }
+  #importar-input { display: none; }
+
+  .barra-progresso-geral {
+    background: white;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .barra-progresso-geral .info { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; color: var(--quimica-escuro); flex-wrap: wrap; gap:6px; }
+  .barra-progresso-geral .barra { height: 16px; background: var(--cinza-claro); border-radius: 10px; overflow: hidden; }
+  .barra-progresso-geral .preenchido {
+    height: 100%;
+    background: linear-gradient(90deg, var(--quimica), var(--quimica-claro) 50%, var(--bio));
+    width: 0%; transition: width 0.5s; border-radius: 10px;
+  }
+
+  .legenda-cores {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 22px; font-size: 0.9em;
+  }
+  .legenda-cores span { display: flex; align-items: center; gap: 6px; }
+  .pino { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+  .pino.q { background: var(--quimica); }
+  .pino.b { background: var(--bio); }
+
+  .bloco {
+    background: white;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.09);
+    overflow: hidden;
+    position: relative;
+    transition: opacity 0.3s;
+  }
+  .bloco.bloqueado { opacity: 0.45; pointer-events: none; }
+  .bloco.bloqueado::before {
+    content: "🔒 Conclua o bloco anterior para abrir este";
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bloqueado); color: white;
+    padding: 12px 18px; border-radius: 10px; font-weight: bold;
+    z-index: 10; pointer-events: auto; text-align: center;
+  }
+  .bloco-cabecalho {
+    color: white; padding: 16px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .bloco.q .bloco-cabecalho { background: linear-gradient(100deg, var(--quimica), var(--quimica-claro)); }
+  .bloco.b .bloco-cabecalho { background: linear-gradient(100deg, var(--bio), var(--bio-claro)); }
+  .bloco-cabecalho h2 { font-size: 1.22em; display:flex; align-items:center; gap:8px; }
+  .bloco-cabecalho .tag-pag { background: rgba(255,255,255,0.22); padding: 4px 11px; border-radius: 6px; font-size: 0.82em; }
+  .bloco-cabecalho.concluido { filter: saturate(0.7) brightness(0.92); }
+  .bloco-cabecalho.concluido::after {
+    content: "✓ CONCLUÍDO"; background: white; color: var(--bio-escuro);
+    padding: 4px 10px; border-radius: 6px; font-size: 0.8em; font-weight: bold;
+  }
+
+  .bloco-corpo { padding: 22px; }
+
+  .texto-livro {
+    background: var(--fundo);
+    border-left: 5px solid var(--quimica-claro);
+    padding: 16px 20px; border-radius: 0 10px 10px 0;
+    margin-bottom: 18px; font-size: 1.03em;
+  }
+  .bloco.b .texto-livro { border-left-color: var(--bio-claro); }
+  .texto-livro p { margin-bottom: 11px; }
+  .texto-livro p:last-child { margin-bottom: 0; }
+  .texto-livro strong { color: var(--quimica-escuro); }
+  .bloco.b .texto-livro strong { color: var(--bio-escuro); }
+  .texto-livro em { color: var(--azul-info); font-style: normal; font-weight: bold; }
+
+  .postit {
+    background: var(--amarelo-postit);
+    padding: 12px 16px; border-radius: 4px; margin: 14px 0;
+    box-shadow: 2px 3px 8px rgba(0,0,0,0.12);
+    transform: rotate(-0.6deg); font-size: 0.97em;
+  }
+  .postit strong { color: #8a5a00; }
+
+  .perguntas { margin-top: 18px; }
+  .perguntas-titulo { font-weight: bold; color: var(--quimica-escuro); margin-bottom: 10px; font-size: 1.05em; }
+  .bloco.b .perguntas-titulo { color: var(--bio-escuro); }
+  .pergunta-item {
+    background: #fafafa; border: 1px solid var(--cinza-claro);
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 14px;
+  }
+  .pergunta-item .num {
+    display: inline-block; background: var(--quimica); color: white;
+    width: 28px; height: 28px; border-radius: 50%; text-align: center;
+    line-height: 28px; font-weight: bold; font-size: 0.9em; margin-right: 8px;
+  }
+  .bloco.b .pergunta-item .num { background: var(--bio); }
+  .pergunta-item .texto-pergunta { font-weight: bold; display: inline; }
+  .pergunta-item textarea {
+    width: 100%; min-height: 70px; margin-top: 10px; padding: 10px 12px;
+    border: 2px solid var(--cinza-claro); border-radius: 8px;
+    font-family: inherit; font-size: 1em; resize: vertical; background: white;
+  }
+  .pergunta-item textarea:focus { outline: none; border-color: var(--quimica-claro); }
+  .pergunta-item textarea:disabled { background: #f0eef4; color: var(--cinza); }
+
+  .resposta-modelo {
+    margin-top: 12px; background: #eef7f1;
+    border-left: 5px solid var(--bio); padding: 12px 16px;
+    border-radius: 0 8px 8px 0; display: none;
+  }
+  .resposta-modelo.visivel { display: block; animation: aparecer 0.4s; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(-5px);} to { opacity:1; transform: translateY(0);} }
+  .resposta-modelo h4 { color: var(--bio-escuro); margin-bottom: 6px; font-size: 0.95em; }
+
+  .acoes-bloco { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-conferir {
+    background: var(--laranja); color: white; border: none;
+    padding: 12px 22px; border-radius: 10px; font-size: 1em; cursor: pointer; font-family: inherit;
+  }
+  .btn-conferir:disabled { background: #d9c9b3; cursor: not-allowed; }
+  .btn-concluir {
+    background: var(--bio); color: white; border: none;
+    padding: 12px 22px; border-radius: 10px; font-size: 1em; cursor: pointer;
+    display: none; font-family: inherit;
+  }
+  .btn-concluir.visivel { display: inline-block; }
+  .btn-concluir:hover { background: var(--bio-escuro); }
+
+  .autoavaliacao { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--cinza-claro); display: none; }
+  .autoavaliacao.visivel { display: block; }
+  .autoavaliacao h4 { color: var(--quimica-escuro); margin-bottom: 10px; font-size: 0.98em; }
+  .opcoes-auto { display: flex; gap: 10px; flex-wrap: wrap; }
+  .opcoes-auto label {
+    background: #f4f1f9; border: 2px solid var(--cinza-claro);
+    padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 0.9em;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .opcoes-auto label input { cursor: pointer; }
+  .opcoes-auto label.selecionado-acertei { border-color: var(--bio); background: #e3f4e9; }
+  .opcoes-auto label.selecionado-revisar { border-color: var(--vermelho); background: #fbe8e6; }
+
+  .pegadinhas-finais {
+    background: linear-gradient(135deg, #c2392b, #962a1f);
+    color: white; border-radius: 16px; padding: 26px; margin-bottom: 22px;
+    box-shadow: 0 6px 18px rgba(150,42,31,0.3);
+  }
+  .pegadinhas-finais h2 { margin-bottom: 14px; font-size: 1.4em; }
+  .pegadinhas-finais ul { list-style: none; }
+  .pegadinhas-finais li {
+    background: rgba(255,255,255,0.12); padding: 12px 16px;
+    border-radius: 8px; margin-bottom: 10px; font-size: 0.97em;
+  }
+  .pegadinhas-finais li strong { color: var(--amarelo-postit); }
+
+  .resumo-final {
+    background: white; border-radius: 16px; padding: 26px; margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08); text-align: center;
+  }
+  .resumo-final h2 { color: var(--quimica-escuro); margin-bottom: 8px; }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+  .stat { background: var(--fundo); border-radius: 12px; padding: 16px 22px; min-width: 120px; }
+  .stat .num { font-size: 1.9em; font-weight: bold; color: var(--quimica); }
+  .stat .lbl { font-size: 0.85em; color: var(--cinza); }
+
+  .conclusao-final {
+    display: none; background: linear-gradient(135deg, var(--bio), var(--bio-escuro));
+    color: white; border-radius: 18px; padding: 36px; text-align: center;
+    margin-bottom: 22px; box-shadow: 0 8px 22px rgba(28,107,64,0.35);
+  }
+  .conclusao-final.visivel { display: block; animation: aparecer 0.6s; }
+  .conclusao-final .estrelas { font-size: 2.5em; margin-bottom: 10px; }
+  .conclusao-final h2 { font-size: 1.7em; margin-bottom: 10px; }
+
+  .mapa-jornada {
+    background: white; border-radius: 16px; padding: 22px; margin-bottom: 22px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+  }
+  .mapa-jornada h3 { text-align: center; color: var(--quimica-escuro); margin-bottom: 16px; }
+  .trilha { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .trilha .passo {
+    width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: bold; color: white; font-size: 0.9em;
+    background: var(--bloqueado); position: relative;
+  }
+  .trilha .passo.q.feito { background: var(--quimica); }
+  .trilha .passo.b.feito { background: var(--bio); }
+  .trilha .passo.atual { box-shadow: 0 0 0 4px rgba(224,122,0,0.4); }
+
+  .rodape { text-align: center; color: var(--cinza); font-size: 0.88em; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="topo">
+    <h1>📖 Leitura Guiada — Ciências</h1>
+    <div class="sub">9º ano · Biologia + Química (prova combinada)</div>
+    <div class="jornada">🚀 Jornada: Do Átomo à Vida</div>
+  </header>
+
+  <div class="painel-progresso">
+    <div id="info-salvamento">💾 Carregando…</div>
+    <div class="botoes-progresso">
+      <button onclick="exportarProgresso()">📥 Exportar</button>
+      <label for="importar-input">📤 Importar</label>
+      <input type="file" id="importar-input" accept=".json" onchange="importarProgresso(event)">
+      <button class="aviso" onclick="zerarTudo()">🗑️ Zerar tudo</button>
+    </div>
+  </div>
+
+  <div class="barra-progresso-geral">
+    <div class="info">
+      <span id="texto-progresso">0 de 12 blocos concluídos</span>
+      <span>🎯 Meta: chegar ao fim da jornada!</span>
+    </div>
+    <div class="barra"><div class="preenchido" id="barra-preenchida"></div></div>
+  </div>
+
+  <div class="legenda-cores">
+    <span><i class="pino q"></i> Roxo = Química (átomo, tabela, elétrons)</span>
+    <span><i class="pino b"></i> Verde = Biologia (células, divisão, embrião)</span>
+  </div>
+
+  <div class="mapa-jornada">
+    <h3>🗺️ Mapa da sua jornada</h3>
+    <div class="trilha" id="trilha"></div>
+  </div>
+
+  <!-- ============ BLOCO 1 ============ -->
+  <div class="bloco q" id="bloco-1">
+    <div class="bloco-cabecalho"><h2>⚛️ 1. O que é o átomo (e do que ele é feito)</h2><span class="tag-pag">Química · cap. 3 e 4</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Toda matéria do universo é feita de pecinhas minúsculas chamadas <strong>átomos</strong>. Durante muito tempo se pensou que o átomo fosse uma bolinha maciça e indivisível, mas hoje sabemos que ele tem partes menores dentro de si.</p>
+        <p>Um átomo se divide em duas regiões. No meio fica o <strong>núcleo</strong>, que é pequeno e pesado, com dois tipos de partículas: os <em>prótons</em> (carga positiva) e os <em>nêutrons</em> (sem carga). Em volta do núcleo existe uma região muito maior e quase vazia chamada <strong>eletrosfera</strong>, onde ficam girando os <em>elétrons</em> (carga negativa).</p>
+        <p>Quando um átomo tem o mesmo número de prótons e elétrons, as cargas se equilibram e ele fica neutro. O número de prótons é como a "identidade" do átomo: é ele que diz qual elemento químico é aquele (carbono, oxigênio, ferro…).</p>
+      </div>
+      <div class="postit"><strong>💡 Dica:</strong> uma forma de não confundir — Prótons e Positivos começam com "P". Elétrons são os "E" que ficam na Eletrosfera, do lado de fora.</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Quais são as duas regiões do átomo e que partícula fica em cada uma?</span><textarea data-bloco="1" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Qual partícula tem carga positiva, qual tem negativa e qual não tem carga?</span><textarea data-bloco="1" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">O que faz um átomo ser neutro (sem carga sobrando)?</span><textarea data-bloco="1" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo">
+        <h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> O núcleo (com prótons e nêutrons) e a eletrosfera (com os elétrons girando ao redor). <strong>2.</strong> Próton = positivo; elétron = negativo; nêutron = sem carga. <strong>3.</strong> Quando tem o mesmo número de prótons (+) e elétrons (–), as cargas se cancelam e o átomo fica neutro.</p>
+      </div>
+      <div class="acoes-bloco">
+        <button class="btn-conferir" disabled onclick="conferir(1)">🔍 Conferir respostas</button>
+        <button class="btn-concluir" onclick="concluir(1)">✅ Marcar como concluído</button>
+      </div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="1">
+        <label><input type="radio" name="auto1" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto1" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto1" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 2 ============ -->
+  <div class="bloco q bloqueado" id="bloco-2">
+    <div class="bloco-cabecalho"><h2>🗂️ 2. A Tabela Periódica: organizando tudo</h2><span class="tag-pag">Química · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Existem mais de 118 elementos químicos conhecidos. Para não virar bagunça, os cientistas criaram a <strong>Tabela Periódica</strong>, que organiza todos eles num quadro usado no mundo inteiro.</p>
+        <p>Quem deu o grande passo foi o russo <em>Mendeleev</em>, em 1869: ele colocou os elementos em ordem de massa e percebeu que algumas propriedades se repetiam de tempos em tempos (por isso "periódica"). Mais tarde, o inglês <em>Moseley</em> melhorou a ideia: descobriu que o melhor critério de organização não era a massa, mas o <strong>número atômico</strong> (o número de prótons). É assim até hoje: a tabela está em ordem crescente de número atômico.</p>
+        <p>A tabela tem <strong>7 linhas horizontais</strong>, chamadas <em>períodos</em> (ou séries), e <strong>18 colunas verticais</strong>, chamadas <em>grupos</em> ou <em>famílias</em>. Os elementos de uma mesma família têm propriedades químicas parecidas.</p>
+      </div>
+      <div class="postit"><strong>⚠️ Pegadinha clássica:</strong> a tabela NÃO está em ordem de massa atômica (essa era a ideia antiga de Mendeleev). Hoje a ordem é por <strong>número atômico</strong> (Moseley). Cuidado para não trocar os dois cientistas na prova!</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">O que Mendeleev fez e o que Moseley mudou depois?</span><textarea data-bloco="2" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Como se chamam as linhas e as colunas da tabela? Quantas existem de cada?</span><textarea data-bloco="2" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">O que têm em comum os elementos de uma mesma família (coluna)?</span><textarea data-bloco="2" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> Mendeleev organizou os elementos em ordem crescente de massa e viu que propriedades se repetiam; Moseley mostrou que o melhor critério é o número atômico (nº de prótons), que é o usado hoje. <strong>2.</strong> Linhas = períodos (7); colunas = grupos/famílias (18). <strong>3.</strong> Têm propriedades químicas semelhantes.</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(2)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(2)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="2">
+        <label><input type="radio" name="auto2" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto2" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto2" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 3 ============ -->
+  <div class="bloco q bloqueado" id="bloco-3">
+    <div class="bloco-cabecalho"><h2>🏷️ 3. Tipos de elementos: metais, ametais e gases nobres</h2><span class="tag-pag">Química · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Além de organizá-los no quadro, os elementos também são separados por seu "jeitão". Os três grandes grupos são: <strong>metais</strong>, <strong>não metais (ametais)</strong> e <strong>gases nobres</strong>.</p>
+        <p>Os <em>metais</em> são a maioria da tabela. São sólidos na temperatura ambiente (só o mercúrio é líquido), têm brilho, conduzem bem calor e eletricidade e tendem a <strong>perder elétrons</strong> (formando cargas positivas). Os <em>ametais</em> são o contrário: maus condutores, podem ser sólidos, líquidos ou gasosos, têm cor e tendem a <strong>ganhar elétrons</strong>. Os <em>gases nobres</em> são os "tranquilões": quase não reagem, não se combinam com ninguém nem entre si.</p>
+        <p>Tem dois casos especiais: o <strong>hidrogênio</strong> (o elemento mais simples, nº atômico 1, o mais abundante do universo) e os <strong>elementos artificiais</strong>, feitos em laboratório, geralmente com número atômico acima de 92 e muito instáveis.</p>
+      </div>
+      <div class="postit"><strong>💡 Macete:</strong> Metal = "Mão aberta", dá (perde) elétrons → vira cátion (+). Ametal = "Agarrado", pega (ganha) elétrons → vira ânion (–).</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Cite duas características dos metais e duas dos ametais.</span><textarea data-bloco="3" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Por que os gases nobres são considerados pouco reativos?</span><textarea data-bloco="3" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">O que são elementos artificiais e o que costuma acontecer com eles?</span><textarea data-bloco="3" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> Metais: brilho, bons condutores, sólidos (exceto mercúrio), tendem a perder elétrons. Ametais: maus condutores, têm cor, podem ser sólidos/líquidos/gasosos, tendem a ganhar elétrons. <strong>2.</strong> Porque são estáveis e não têm tendência a se combinar com outros elementos. <strong>3.</strong> São feitos em laboratório, geralmente têm número atômico acima de 92 e costumam ser instáveis (alguns duram menos de um segundo).</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(3)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(3)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="3">
+        <label><input type="radio" name="auto3" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto3" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto3" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 4 ============ -->
+  <div class="bloco q bloqueado" id="bloco-4">
+    <div class="bloco-cabecalho"><h2>🪐 4. As camadas da eletrosfera (K a Q)</h2><span class="tag-pag">Química · cap. 4</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Os elétrons não ficam jogados de qualquer jeito na eletrosfera. Eles se organizam em <strong>camadas eletrônicas</strong> (também chamadas de níveis de energia), como se fossem órbitas ao redor do núcleo.</p>
+        <p>Ao todo são <strong>7 camadas</strong>, nomeadas com letras maiúsculas: <em>K, L, M, N, O, P e Q</em>. Cada camada aguenta um número máximo de elétrons: K = 2, L = 8, M = 18, N = 32, O = 32, P = 18 e Q = 8. Um átomo não precisa ter todas as 7 camadas — ele só usa quantas precisar para acomodar seus elétrons.</p>
+        <p>A camada mais externa (a última a receber elétrons) tem um nome especial: <strong>camada de valência</strong>. Ela é super importante porque é ela que decide como o átomo se comporta nas reações.</p>
+      </div>
+      <div class="postit"><strong>💡 Para gravar a ordem:</strong> K-L-M-N-O-P-Q seguem o alfabeto. E os máximos K=2, L=8, M=18, N=32 vão crescendo. A camada de valência é sempre a <strong>última</strong> que tem elétron.</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Quantas camadas existem e quais são suas letras?</span><textarea data-bloco="4" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Quantos elétrons cabem, no máximo, nas camadas K, L, M e N?</span><textarea data-bloco="4" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">O que é a camada de valência?</span><textarea data-bloco="4" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> São 7 camadas: K, L, M, N, O, P, Q. <strong>2.</strong> K = 2, L = 8, M = 18, N = 32. <strong>3.</strong> É a última camada que contém elétrons no átomo — a mais externa — e é ela que define o comportamento químico do átomo.</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(4)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(4)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="4">
+        <label><input type="radio" name="auto4" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto4" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto4" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 5 ============ -->
+  <div class="bloco q bloqueado" id="bloco-5">
+    <div class="bloco-cabecalho"><h2>➡️ 5. Diagrama de Linus Pauling e regras de distribuição</h2><span class="tag-pag">Química · cap. 4</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Dentro de cada camada, os elétrons se organizam em <strong>subníveis</strong>, representados por quatro letrinhas minúsculas: <em>s, p, d e f</em>. Cada subnível também tem um limite: s aguenta 2 elétrons, p aguenta 6, d aguenta 10 e f aguenta 14.</p>
+        <p>Para saber em que ordem encher esses subníveis, usamos o <strong>Diagrama de Linus Pauling</strong>. Ele organiza tudo em "diagonais" que vão do nível de menor energia para o de maior. A sequência começa assim: 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p… e segue. A gente vai distribuindo os elétrons nessa ordem até acabar.</p>
+        <p>Existem também regras práticas de distribuição em camadas: na última camada cabem no máximo 8 elétrons; quando sobram entre 9 e 17 elétrons na penúltima, deixam-se 8 e passa-se o resto adiante; quando sobram mais de 18, deixam-se 18 e passa-se o resto.</p>
+      </div>
+      <div class="postit"><strong>⚠️ Pegadinha:</strong> a ordem do diagrama NÃO é a ordem "natural" dos números. Repare que o <strong>4s vem antes do 3d</strong>! Isso confunde muita gente. Sempre siga as diagonais do diagrama.</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Quais são os 4 subníveis e quantos elétrons cabem em cada um?</span><textarea data-bloco="5" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Para que serve o Diagrama de Linus Pauling?</span><textarea data-bloco="5" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">Quantos elétrons, no máximo, ficam na última camada de um átomo?</span><textarea data-bloco="5" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> s = 2, p = 6, d = 10, f = 14 elétrons. <strong>2.</strong> Serve para saber a ordem certa de distribuir os elétrons nos subníveis, do menor para o maior nível de energia (seguindo as diagonais). <strong>3.</strong> No máximo 8 elétrons na última camada.</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(5)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(5)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="5">
+        <label><input type="radio" name="auto5" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto5" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto5" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 6 ============ -->
+  <div class="bloco q bloqueado" id="bloco-6">
+    <div class="bloco-cabecalho"><h2>⚡ 6. Íons: cátions e ânions</h2><span class="tag-pag">Química · cap. 4</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Vimos que um átomo neutro tem o mesmo número de prótons e elétrons. Mas em algumas situações ele pode <strong>ganhar ou perder elétrons</strong>. Quando isso acontece, as cargas ficam desequilibradas e o átomo vira um <strong>íon</strong>.</p>
+        <p>Se o átomo <em>perde</em> elétrons, sobram prótons positivos e ele fica com carga positiva: é um <strong>cátion</strong> (lembre: cátion = positivo). Se o átomo <em>ganha</em> elétrons, passa a ter mais cargas negativas e fica negativo: é um <strong>ânion</strong>.</p>
+        <p>A gente representa o íon colocando a carga no canto superior direito do símbolo. Por exemplo, Li⁺ é o lítio que perdeu 1 elétron (cátion). O O²⁻ é o oxigênio que ganhou 2 elétrons (ânion bivalente). Para distribuir os elétrons de um íon, primeiro fazemos a distribuição normal e depois somamos (ânion) ou tiramos (cátion) os elétrons.</p>
+      </div>
+      <div class="postit"><strong>💡 Memorize:</strong> "cátion" e "positivo" — pense no "gato (cat) feliz" com sinal de +. Ânion é o que ganhou elétrons e ficou negativo. Metais viram cátions, ametais viram ânions.</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">O que é um íon e quando ele se forma?</span><textarea data-bloco="6" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Qual a diferença entre cátion e ânion?</span><textarea data-bloco="6" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">O que significa o O²⁻? (use o oxigênio como exemplo)</span><textarea data-bloco="6" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> É um átomo que ganhou ou perdeu elétrons, ficando com carga (positiva ou negativa); forma-se quando o número de elétrons fica diferente do de prótons. <strong>2.</strong> Cátion = perdeu elétrons, fica positivo; ânion = ganhou elétrons, fica negativo. <strong>3.</strong> É o átomo de oxigênio que ganhou 2 elétrons e ficou com carga –2 (um ânion bivalente).</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(6)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(6)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="6">
+        <label><input type="radio" name="auto6" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto6" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto6" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 7 (transição) ============ -->
+  <div class="bloco b bloqueado" id="bloco-7">
+    <div class="bloco-cabecalho"><h2>🧬 7. Da química para a vida: a célula e a ploidia</h2><span class="tag-pag">Biologia · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Até aqui falamos de átomos. Quando muitos átomos se juntam e se organizam, formam moléculas, e moléculas formam as <strong>células</strong> — as menores unidades vivas. É aqui que a química vira biologia! Agora vamos entender como as células se multiplicam.</p>
+        <p>Existem dois tipos de célula: as <em>procarióticas</em> (mais simples) e as <em>eucarióticas</em> (com núcleo organizado, que guarda o material genético). Dentro do núcleo ficam os <strong>cromossomos</strong>.</p>
+        <p>O número de cromossomos define a "ploidia" da célula. As células do corpo (chamadas <em>somáticas</em>) têm os cromossomos aos pares e são chamadas <strong>diploides (2n)</strong>. Já as células sexuais (os gametas) têm só metade desse conjunto e são chamadas <strong>haploides (n)</strong>. Nos humanos, n equivale a 23 cromossomos.</p>
+      </div>
+      <div class="postit"><strong>💡 Truque:</strong> diploide = "duplo" = 2n (par). Haploide = "metade" = n. Gametas (espermatozoide e óvulo) são sempre haploides (n).</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Onde fica o material genético na célula eucariótica?</span><textarea data-bloco="7" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Qual a diferença entre célula diploide (2n) e haploide (n)?</span><textarea data-bloco="7" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">Os gametas são diploides ou haploides?</span><textarea data-bloco="7" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> No núcleo, dentro dos cromossomos. <strong>2.</strong> Diploide (2n) tem os cromossomos aos pares (células do corpo/somáticas); haploide (n) tem só metade do conjunto (gametas). <strong>3.</strong> Haploides (n).</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(7)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(7)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="7">
+        <label><input type="radio" name="auto7" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto7" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto7" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 8 ============ -->
+  <div class="bloco b bloqueado" id="bloco-8">
+    <div class="bloco-cabecalho"><h2>🔁 8. Mitose: a divisão que faz cópias idênticas</h2><span class="tag-pag">Biologia · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>A <strong>mitose</strong> é o tipo de divisão em que uma célula-mãe se divide e dá origem a <strong>duas células-filhas idênticas</strong> a ela. Por isso é chamada de <em>divisão equacional</em> (E!) — o número de cromossomos se mantém igual.</p>
+        <p>Antes de dividir, os cromossomos da célula-mãe se replicam (fazem cópia de si mesmos), formando as <em>cromátides irmãs</em>, unidas pelo <strong>centrômero</strong>. Assim, cada célula-filha recebe um conjunto completo e fica com a mesma carga genética da original.</p>
+        <p>A mitose é usada para: <strong>reprodução</strong> de organismos unicelulares e de alguns seres assexuados (como estrela-do-mar); <strong>reposição e regeneração de tecidos</strong> (cicatrizar feridas); <strong>crescimento</strong> do corpo (proliferação celular depois da fecundação).</p>
+      </div>
+      <div class="postit"><strong>💡 Para nunca esquecer:</strong> miTose = Tudo igual (2 células iguais à mãe, 2n → 2n). Serve para crescer e consertar o corpo. As células do corpo (somáticas) usam mitose.</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Quantas células a mitose forma e como elas são em relação à célula-mãe?</span><textarea data-bloco="8" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Por que a mitose é chamada de "divisão equacional"?</span><textarea data-bloco="8" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">Cite dois usos da mitose nos seres vivos.</span><textarea data-bloco="8" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> Forma 2 células-filhas idênticas (iguais) à célula-mãe. <strong>2.</strong> Porque o número de cromossomos se mantém igual (equação balanceada: 2n vira 2n). <strong>3.</strong> Crescimento do corpo, reposição/regeneração de tecidos (cicatrização) e reprodução assexuada de alguns seres.</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(8)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(8)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="8">
+        <label><input type="radio" name="auto8" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto8" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto8" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 9 ============ -->
+  <div class="bloco b bloqueado" id="bloco-9">
+    <div class="bloco-cabecalho"><h2>✂️ 9. Meiose e crossing-over</h2><span class="tag-pag">Biologia · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>A <strong>meiose</strong> é a divisão que origina células com <strong>metade</strong> do número de cromossomos da célula-mãe. Por isso é a <em>divisão reducional</em> (R!). Ela é usada para produzir <strong>gametas</strong> (células sexuais) ou esporos.</p>
+        <p>A meiose acontece em <strong>duas etapas</strong>. Na <em>meiose I</em>, os cromossomos homólogos se separam. Na <em>meiose II</em>, os filamentos (cromátides) de cada cromossomo se separam. No fim, surgem <strong>quatro células-filhas haploides</strong>, todas diferentes da célula original (que era diploide).</p>
+        <p>No começo da meiose I pode acontecer um evento muito importante: o <strong>crossing-over</strong> (ou permutação). Dois cromossomos homólogos trocam pedaços (trocam genes) entre si. Isso embaralha as características e <strong>aumenta a variabilidade genética</strong> — é por isso que irmãos não são idênticos.</p>
+      </div>
+      <div class="postit"><strong>⚠️ Pegadinha que mais cai:</strong> mitose faz 2 células IGUAIS (2n); meiose faz 4 células DIFERENTES (n). Não troque! E o crossing-over só ocorre na meiose (aumenta variabilidade).</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Quantas células a meiose forma e como elas são (número de cromossomos)?</span><textarea data-bloco="9" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">O que é o crossing-over e para que ele serve?</span><textarea data-bloco="9" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">Cite uma diferença importante entre mitose e meiose.</span><textarea data-bloco="9" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> Forma 4 células-filhas haploides (n), diferentes da célula-mãe. <strong>2.</strong> É a troca de pedaços (genes) entre cromossomos homólogos no início da meiose I; serve para aumentar a variabilidade genética. <strong>3.</strong> Mitose: 2 células idênticas e diploides; meiose: 4 células diferentes e haploides (e tem crossing-over).</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(9)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(9)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="9">
+        <label><input type="radio" name="auto9" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto9" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto9" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 10 ============ -->
+  <div class="bloco b bloqueado" id="bloco-10">
+    <div class="bloco-cabecalho"><h2>💧 10. Fecundação e o início do novo indivíduo</h2><span class="tag-pag">Biologia · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Na reprodução humana, a meiose produz os gametas (espermatozoide e óvulo/ovócito), que são haploides (n). Quando eles se encontram, acontece a <strong>fecundação</strong>: o espermatozoide entra no ovócito, e os núcleos dos dois gametas (chamados de pronúcleos) se fundem.</p>
+        <p>Essa fusão forma o <strong>zigoto</strong> (ou célula-ovo), que é diploide (2n) — a primeiríssima célula do novo ser. A partir daí, o zigoto começa a se dividir por <strong>mitoses</strong> sucessivas para formar o embrião.</p>
+        <p>Repare na "dança" das divisões: a <em>meiose</em> faz os gametas (reduz pela metade), e depois a <em>mitose</em> faz o corpo crescer (mantém igual). Na espécie humana, o embrião vai até a 8ª semana; a partir da 9ª semana, passa a se chamar <strong>feto</strong>.</p>
+      </div>
+      <div class="postit"><strong>💡 Sequência-chave:</strong> Meiose → gametas (n) → fecundação → zigoto (2n) → mitoses → embrião. Gameta + gameta = zigoto. Meiose ANTES, mitose DEPOIS.</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">O que acontece na fecundação?</span><textarea data-bloco="10" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">O que é o zigoto e por que ele é diploide (2n)?</span><textarea data-bloco="10" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">Qual tipo de divisão o zigoto usa para virar embrião?</span><textarea data-bloco="10" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> O espermatozoide encontra o ovócito e os núcleos (pronúcleos) dos dois gametas se fundem. <strong>2.</strong> É a primeira célula do novo ser, formada na fecundação; é 2n porque junta o n do espermatozoide + o n do ovócito. <strong>3.</strong> Mitose (divisões mitóticas sucessivas).</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(10)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(10)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="10">
+        <label><input type="radio" name="auto10" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto10" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto10" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 11 ============ -->
+  <div class="bloco b bloqueado" id="bloco-11">
+    <div class="bloco-cabecalho"><h2>🐣 11. As 3 fases do desenvolvimento do embrião</h2><span class="tag-pag">Biologia · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Depois da fecundação, o embrião se desenvolve em <strong>três fases</strong>. Para estudar, os cientistas usam como modelo o <em>anfioxo</em>, um pequeno animal aquático com as quatro características básicas dos cordados (notocorda, cordão nervoso dorsal, fendas faríngeas e cauda pós-anal).</p>
+        <p><strong>1ª fase — Segmentação (clivagem):</strong> o zigoto faz mitoses rápidas e forma a <em>mórula</em> (bolinha de células) e depois a <em>blástula</em>. É o início da multicelularidade. As células dessa fase, ainda indiferenciadas, chamam-se <strong>blastômeros</strong>.</p>
+        <p><strong>2ª fase — Gastrulação:</strong> forma-se a <em>gástrula</em>, com os primeiros <strong>folhetos embrionários</strong> (ectoderme e endoderme) e os primeiros sinais de órgãos. <strong>3ª fase — Organogênese (neurulação):</strong> forma-se a <em>nêurula</em>, com o tubo neural (futuro sistema nervoso) e a notocorda — é o começo da formação dos órgãos.</p>
+      </div>
+      <div class="postit"><strong>💡 Ordem para decorar:</strong> "Segura o Gato Org​anizado" → <strong>S</strong>egmentação (mórula/blástula) → <strong>G</strong>astrulação (gástrula) → <strong>O</strong>rganogênese (nêurula). O sistema nervoso surge na organogênese.</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Quais são as 3 fases do desenvolvimento embrionário, na ordem?</span><textarea data-bloco="11" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">O que se forma na segmentação? E o que são blastômeros?</span><textarea data-bloco="11" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">Em qual fase começa a se formar o sistema nervoso?</span><textarea data-bloco="11" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> Segmentação (clivagem) → Gastrulação → Organogênese (neurulação). <strong>2.</strong> Formam-se a mórula e a blástula; blastômeros são as células indiferenciadas formadas no início do desenvolvimento. <strong>3.</strong> Na organogênese (neurulação), com a formação do tubo neural.</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(11)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(11)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="11">
+        <label><input type="radio" name="auto11" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto11" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto11" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCO 12 ============ -->
+  <div class="bloco b bloqueado" id="bloco-12">
+    <div class="bloco-cabecalho"><h2>👯 12. Formação de gêmeos</h2><span class="tag-pag">Biologia · cap. 3</span></div>
+    <div class="bloco-corpo">
+      <div class="texto-livro">
+        <p>Os gêmeos podem se formar de dois jeitos diferentes. Os <strong>gêmeos idênticos</strong> (também chamados de <em>monozigóticos</em> ou <em>univitelinos</em>) vêm de <strong>um único zigoto</strong>: um espermatozoide fecunda um ovócito, e nas primeiras divisões o embrião se separa em dois. Como vêm do mesmo zigoto, têm o <strong>mesmo material genético</strong> (mesmo genótipo e mesmo fenótipo).</p>
+        <p>Já os <strong>gêmeos fraternos</strong> (também chamados de <em>dizigóticos</em> ou <em>bivitelinos</em>) vêm de <strong>dois zigotos diferentes</strong>: dois ovócitos são fecundados por dois espermatozoides distintos, ao mesmo tempo. Por isso são <strong>geneticamente diferentes</strong> — parecidos como irmãos comuns, podendo até ser de sexos diferentes.</p>
+        <p>Existem ainda casos raros, como os <em>gêmeos xifópagos</em> (siameses), que ficam unidos por alguma parte do corpo, e os <em>gêmeos parasitas</em>, quando um deles não se forma completamente. Esses casos acontecem na formação de gêmeos idênticos (monozigóticos).</p>
+      </div>
+      <div class="postit"><strong>💡 Truque dos números:</strong> "Mono" = 1 → 1 óvulo + 1 espermatozoide → gêmeos IDÊNTICOS. "Di" = 2 → 2 óvulos + 2 espermatozoides → gêmeos DIFERENTES (fraternos).</div>
+      <div class="perguntas">
+        <div class="perguntas-titulo">✏️ Responda com suas palavras:</div>
+        <div class="pergunta-item"><span class="num">1</span><span class="texto-pergunta">Como se formam os gêmeos monozigóticos (idênticos)?</span><textarea data-bloco="12" data-perg="1"></textarea></div>
+        <div class="pergunta-item"><span class="num">2</span><span class="texto-pergunta">Por que os gêmeos dizigóticos (fraternos) são geneticamente diferentes?</span><textarea data-bloco="12" data-perg="2"></textarea></div>
+        <div class="pergunta-item"><span class="num">3</span><span class="texto-pergunta">Quem tem o mesmo material genético: os idênticos ou os fraternos?</span><textarea data-bloco="12" data-perg="3"></textarea></div>
+      </div>
+      <div class="resposta-modelo"><h4>✅ Resposta esperada:</h4>
+        <p><strong>1.</strong> De um único zigoto (1 espermatozoide + 1 ovócito) que se separa em dois embriões nas primeiras divisões. <strong>2.</strong> Porque vêm de dois zigotos diferentes (2 ovócitos fecundados por 2 espermatozoides distintos). <strong>3.</strong> Os idênticos (monozigóticos), porque vieram do mesmo zigoto.</p>
+      </div>
+      <div class="acoes-bloco"><button class="btn-conferir" disabled onclick="conferir(12)">🔍 Conferir respostas</button><button class="btn-concluir" onclick="concluir(12)">✅ Marcar como concluído</button></div>
+      <div class="autoavaliacao"><h4>🤔 Como você se saiu?</h4><div class="opcoes-auto" data-bloco="12">
+        <label><input type="radio" name="auto12" value="acertei"><span>✅ Acertei tudo</span></label>
+        <label><input type="radio" name="auto12" value="quase"><span>🟡 Quase tudo</span></label>
+        <label><input type="radio" name="auto12" value="revisar"><span>🔴 Preciso revisar</span></label>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- PEGADINHAS FINAIS -->
+  <div class="pegadinhas-finais">
+    <h2>⚠️ As 10 pegadinhas que mais derrubam na prova</h2>
+    <ul>
+      <li><strong>Massa x número atômico:</strong> a tabela de hoje está em ordem de <strong>número atômico</strong> (Moseley), NÃO de massa (essa era a ideia antiga de Mendeleev).</li>
+      <li><strong>4s antes de 3d:</strong> no Diagrama de Linus Pauling a ordem segue as diagonais — o subnível 4s é preenchido antes do 3d. Cuidado!</li>
+      <li><strong>Camada de valência é a ÚLTIMA com elétrons</strong>, não a camada Q. Um átomo pequeno pode ter a valência em K ou L.</li>
+      <li><strong>Cátion x ânion:</strong> cátion PERDEU elétrons (fica +); ânion GANHOU elétrons (fica –). Metais → cátions; ametais → ânions.</li>
+      <li><strong>Mitose x meiose:</strong> mitose = 2 células IGUAIS (2n); meiose = 4 células DIFERENTES (n). É a troca mais comum em prova.</li>
+      <li><strong>Crossing-over só na meiose</strong> (na meiose I), e serve para aumentar a variabilidade genética. Não acontece na mitose.</li>
+      <li><strong>Divisão equacional x reducional:</strong> mitose = Equacional (mantém o número); meiose = Reducional (reduz pela metade).</li>
+      <li><strong>O zigoto vira embrião por MITOSE</strong>, não por meiose. A meiose só faz os gametas (vem antes da fecundação).</li>
+      <li><strong>Ordem das fases do embrião:</strong> Segmentação → Gastrulação → Organogênese. O sistema nervoso surge na organogênese (nêurula).</li>
+      <li><strong>Gêmeos:</strong> monozigóticos (idênticos) = 1 zigoto → mesmo DNA; dizigóticos (fraternos) = 2 zigotos → DNA diferente.</li>
+    </ul>
+  </div>
+
+  <div class="resumo-final">
+    <h2>📊 Sua autoavaliação</h2>
+    <p style="color: var(--cinza);">Veja como você se saiu em cada bloco — isso mostra o que ainda precisa revisar antes do Quiz.</p>
+    <div class="stats" id="stats-final"></div>
+  </div>
+
+  <div class="conclusao-final" id="conclusao-final">
+    <div class="estrelas">⚛️ ✨ 🧬</div>
+    <h2>🎉 Parabéns, jovem aprendiz!</h2>
+    <p>Você completou a jornada <strong>Do Átomo à Vida</strong> — os 12 blocos da Leitura Guiada!</p>
+    <p>Agora é hora de testar tudo no <strong>Quiz</strong> e depois no <strong>Simulado</strong>. 🚀</p>
+  </div>
+
+  <footer class="rodape">
+    📖 Leitura Guiada de Ciências — Química caps. 3 e 4 + Biologia cap. 3 — 9º ano · Tema: Do Átomo à Vida
+  </footer>
+</div>
+
+<script>
+  const CHAVE = 'leitura_guiada_ciencias_atomo_vida_v1';
+  const TOTAL_BLOCOS = 12;
+  const TIPOS = ['q','q','q','q','q','q','b','b','b','b','b','b']; // cor de cada bloco
+  let estado = { respostas: {}, conferidos: [], concluidos: [], autoaval: {}, data: null };
+
+  // monta a trilha do mapa
+  (function montarTrilha(){
+    const t = document.getElementById('trilha');
+    for (let i=1;i<=TOTAL_BLOCOS;i++){
+      const d = document.createElement('div');
+      d.className = 'passo ' + TIPOS[i-1];
+      d.id = 'passo-'+i;
+      d.textContent = i;
+      t.appendChild(d);
+    }
+  })();
+
+  function checarPreenchimento(bloco) {
+    const textareas = document.querySelectorAll(`textarea[data-bloco="${bloco}"]`);
+    const todosOk = Array.from(textareas).every(t => t.value.trim().length >= 3);
+    const btn = document.querySelector(`#bloco-${bloco} .btn-conferir`);
+    if (btn) btn.disabled = !todosOk;
+  }
+
+  document.querySelectorAll('textarea').forEach(t => {
+    t.addEventListener('input', () => {
+      estado.respostas[`${t.dataset.bloco}_${t.dataset.perg}`] = t.value;
+      checarPreenchimento(t.dataset.bloco);
+      salvar();
+    });
+  });
+
+  function conferir(n) {
+    const bloco = document.getElementById(`bloco-${n}`);
+    bloco.querySelectorAll('.resposta-modelo').forEach(r => r.classList.add('visivel'));
+    bloco.querySelectorAll('textarea').forEach(t => t.disabled = true);
+    bloco.querySelector('.autoavaliacao').classList.add('visivel');
+    bloco.querySelector('.btn-concluir').classList.add('visivel');
+    bloco.querySelector('.btn-conferir').style.display = 'none';
+    if (!estado.conferidos.includes(n)) estado.conferidos.push(n);
+    salvar();
+    bloco.querySelector('.autoavaliacao').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  document.querySelectorAll('.opcoes-auto').forEach(opc => {
+    opc.addEventListener('change', (e) => {
+      const bloco = opc.dataset.bloco;
+      const valor = e.target.value;
+      estado.autoaval[bloco] = valor;
+      opc.querySelectorAll('label').forEach(l => l.classList.remove('selecionado-acertei','selecionado-revisar'));
+      const lbl = e.target.closest('label');
+      if (valor === 'acertei' || valor === 'quase') lbl.classList.add('selecionado-acertei');
+      else if (valor === 'revisar') lbl.classList.add('selecionado-revisar');
+      atualizarStats(); salvar();
+    });
+  });
+
+  function concluir(n) {
+    if (!estado.concluidos.includes(n)) estado.concluidos.push(n);
+    const bloco = document.getElementById(`bloco-${n}`);
+    bloco.querySelector('.bloco-cabecalho').classList.add('concluido');
+    bloco.querySelector('.btn-concluir').style.display = 'none';
+    const prox = document.getElementById(`bloco-${n+1}`);
+    if (prox) { prox.classList.remove('bloqueado'); prox.scrollIntoView({behavior:'smooth', block:'start'}); }
+    else { document.getElementById('conclusao-final').classList.add('visivel'); document.getElementById('conclusao-final').scrollIntoView({behavior:'smooth'}); }
+    atualizarProgresso(); atualizarStats(); salvar();
+  }
+
+  function atualizarProgresso() {
+    const c = estado.concluidos.length;
+    document.getElementById('barra-preenchida').style.width = (c/TOTAL_BLOCOS*100) + '%';
+    document.getElementById('texto-progresso').textContent = `${c} de ${TOTAL_BLOCOS} blocos concluídos`;
+    for (let i=1;i<=TOTAL_BLOCOS;i++){
+      const p = document.getElementById('passo-'+i);
+      p.classList.remove('feito','atual');
+      if (estado.concluidos.includes(i)) p.classList.add('feito');
+    }
+    // marca o atual (primeiro não concluído)
+    for (let i=1;i<=TOTAL_BLOCOS;i++){ if(!estado.concluidos.includes(i)){ document.getElementById('passo-'+i).classList.add('atual'); break; } }
+  }
+
+  function atualizarStats() {
+    let a=0,q=0,r=0;
+    Object.values(estado.autoaval).forEach(v => { if(v==='acertei')a++; else if(v==='quase')q++; else if(v==='revisar')r++; });
+    document.getElementById('stats-final').innerHTML = `
+      <div class="stat"><div class="num">${a}</div><div class="lbl">✅ Acertei tudo</div></div>
+      <div class="stat"><div class="num">${q}</div><div class="lbl">🟡 Quase tudo</div></div>
+      <div class="stat"><div class="num">${r}</div><div class="lbl">🔴 Preciso revisar</div></div>
+      <div class="stat"><div class="num">${estado.concluidos.length}/${TOTAL_BLOCOS}</div><div class="lbl">📚 Concluídos</div></div>`;
+  }
+
+  function salvar() { estado.data = new Date().toISOString(); localStorage.setItem(CHAVE, JSON.stringify(estado)); atualizarInfoSalvamento(); }
+
+  function atualizarInfoSalvamento() {
+    const info = document.getElementById('info-salvamento');
+    if (estado.data) { const d = new Date(estado.data);
+      info.innerHTML = '💾 Último salvamento: <strong>' + d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) + '</strong>';
+    } else { info.innerHTML = '💾 Nenhum progresso salvo ainda. Comece pelo bloco 1! ⚛️'; }
+  }
+
+  function restaurar() {
+    try {
+      const dados = localStorage.getItem(CHAVE);
+      if (!dados) { atualizarInfoSalvamento(); atualizarStats(); atualizarProgresso(); return; }
+      estado = JSON.parse(dados);
+      estado.respostas = estado.respostas || {}; estado.conferidos = estado.conferidos || [];
+      estado.concluidos = estado.concluidos || []; estado.autoaval = estado.autoaval || {};
+      Object.keys(estado.respostas).forEach(k => { const [b,p]=k.split('_'); const t=document.querySelector(`textarea[data-bloco="${b}"][data-perg="${p}"]`); if(t)t.value=estado.respostas[k]; });
+      estado.conferidos.forEach(n => { const b=document.getElementById(`bloco-${n}`); if(!b)return;
+        b.querySelectorAll('.resposta-modelo').forEach(r=>r.classList.add('visivel'));
+        b.querySelectorAll('textarea').forEach(t=>t.disabled=true);
+        b.querySelector('.autoavaliacao').classList.add('visivel');
+        b.querySelector('.btn-concluir').classList.add('visivel');
+        b.querySelector('.btn-conferir').style.display='none'; });
+      estado.concluidos.forEach(n => { const b=document.getElementById(`bloco-${n}`); if(!b)return;
+        b.querySelector('.bloco-cabecalho').classList.add('concluido');
+        b.querySelector('.btn-concluir').style.display='none';
+        const prox=document.getElementById(`bloco-${n+1}`); if(prox)prox.classList.remove('bloqueado'); });
+      Object.keys(estado.autoaval).forEach(b => { const v=estado.autoaval[b]; const radio=document.querySelector(`input[name="auto${b}"][value="${v}"]`);
+        if(radio){ radio.checked=true; const l=radio.closest('label'); if(v==='acertei'||v==='quase')l.classList.add('selecionado-acertei'); else if(v==='revisar')l.classList.add('selecionado-revisar'); } });
+      for(let i=1;i<=TOTAL_BLOCOS;i++) checarPreenchimento(i);
+      atualizarProgresso(); atualizarStats(); atualizarInfoSalvamento();
+      if (estado.concluidos.length === TOTAL_BLOCOS) document.getElementById('conclusao-final').classList.add('visivel');
+    } catch(e){ console.error('Erro ao restaurar:', e); }
+  }
+
+  function exportarProgresso() {
+    const blob = new Blob([JSON.stringify(estado,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download='ciencias_leitura_guiada_progresso.json'; a.click(); URL.revokeObjectURL(url);
+  }
+  function importarProgresso(ev) {
+    const arq = ev.target.files[0]; if(!arq)return; const fr=new FileReader();
+    fr.onload=(e)=>{ try{ JSON.parse(e.target.result); localStorage.setItem(CHAVE, e.target.result); location.reload(); }catch(err){ alert('Arquivo inválido.'); } };
+    fr.readAsText(arq);
+  }
+  function zerarTudo() { if(confirm('Tem certeza que quer zerar TODO o progresso? Não dá para desfazer.')){ localStorage.removeItem(CHAVE); location.reload(); } }
+
+  document.addEventListener('DOMContentLoaded', restaurar);
+</script>
+</body>
+</html>

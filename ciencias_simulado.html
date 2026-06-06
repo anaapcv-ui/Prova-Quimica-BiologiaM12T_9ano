@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📋 Simulado — Ciências 9º ano | Do Átomo à Vida</title>
+<style>
+  :root {
+    --azul-escuro: #1a2a4f; --azul-medio: #2c4a8a; --azul-claro: #5a7fc0;
+    --vermelho: #c2392b; --vermelho-escuro: #962a1f;
+    --verde-ok: #2d9a5f; --laranja: #e07a00;
+    --fundo: #eef1f7; --branco: #fff; --texto: #222; --cinza: #777; --cinza-claro: #d8dde8;
+    --amarelo: #ffe08a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Trebuchet MS','Segoe UI',Tahoma,sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.6; padding: 16px; min-height: 100vh; }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  header.topo { background: linear-gradient(135deg, var(--azul-escuro), var(--azul-medio)); color: white; padding: 28px 24px; border-radius: 16px; text-align: center; box-shadow: 0 6px 18px rgba(26,42,79,0.35); margin-bottom: 16px; }
+  header.topo h1 { font-size: 1.9em; margin-bottom: 6px; }
+  header.topo p { opacity: 0.95; }
+  header.topo .badge { display: inline-block; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1px solid var(--azul-claro); border-radius: 20px; padding: 6px 18px; font-size: 0.85em; letter-spacing: 1px; }
+
+  .barra-codigo { display: none; background: var(--vermelho-escuro); color: white; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; text-align: center; box-shadow: 0 4px 14px rgba(150,42,31,0.3); }
+  body.enviado .barra-codigo { display: block; }
+  .barra-codigo h3 { margin-bottom: 8px; }
+  .barra-codigo .codigo { font-size: 1.8em; font-weight: bold; letter-spacing: 3px; background: rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 10px; display: inline-block; margin: 8px 0; }
+  .barra-codigo .dica-mae { font-size: 0.85em; opacity: 0.9; margin-top: 6px; }
+  .barra-codigo input { padding: 10px 14px; border-radius: 8px; border: none; font-size: 1.1em; width: 190px; text-align: center; text-transform: uppercase; margin-top: 8px; font-family: inherit; }
+  .barra-codigo button { padding: 10px 18px; border-radius: 8px; border: none; background: var(--laranja); color: white; font-size: 1em; cursor: pointer; margin-left: 8px; font-family: inherit; }
+  .barra-codigo .mensagem-erro { display: none; color: #ffd0c9; margin-top: 8px; font-weight: bold; }
+  body.gabarito-liberado .area-codigo { display: none; }
+  body.gabarito-liberado .barra-codigo::after { content: "🔓 Gabarito liberado! Veja as respostas comentadas abaixo."; font-weight: bold; }
+
+  .painel-progresso { background: white; border: 2px solid var(--azul-claro); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  #info-salvamento { font-size: 0.9em; color: var(--azul-escuro); flex: 1; min-width: 220px; }
+  .botoes-progresso { display: flex; gap: 8px; flex-wrap: wrap; }
+  .botoes-progresso button, .botoes-progresso label { background: var(--azul-medio); color: white; border: none; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 0.85em; font-family: inherit; }
+  .botoes-progresso button.aviso { background: var(--vermelho); }
+  #importar-input { display: none; }
+
+  .aviso-trava { background: var(--amarelo); padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.92em; box-shadow: 2px 3px 8px rgba(0,0,0,0.1); }
+
+  .barra-resp-wrap { background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .barra-resp-wrap .info { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; color: var(--azul-escuro); }
+  .barra-resp-wrap .barra { height: 14px; background: var(--cinza-claro); border-radius: 10px; overflow: hidden; }
+  .barra-resp-wrap .preench { height: 100%; background: var(--vermelho); width: 0%; transition: width 0.4s; border-radius: 10px; }
+
+  .questao { background: white; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); border-top: 4px solid var(--azul-medio); }
+  .questao .cabecalho { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .questao .numero { background: var(--azul-escuro); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+  .questao .enunciado { font-weight: bold; margin-bottom: 14px; font-size: 1.04em; }
+  .questao .instrucao { font-size: 0.85em; color: var(--cinza); font-style: italic; margin-bottom: 10px; }
+
+  .alternativas, .itens-bloco { display: flex; flex-direction: column; gap: 9px; }
+  .alternativa { background: #f6f8fc; border: 2px solid var(--cinza-claro); border-radius: 10px; padding: 11px 16px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; transition: all 0.15s; }
+  .alternativa:hover { border-color: var(--azul-claro); }
+  .alternativa input { margin-top: 4px; }
+  .alternativa label { cursor: pointer; flex: 1; }
+  .alternativa.selecionada { background: #e9eff9; border-color: var(--azul-medio); }
+  body.enviado .alternativa { pointer-events: none; }
+  body.gabarito-liberado .alternativa.correta { border-color: var(--verde-ok); background: #e3f4e9; }
+  body.gabarito-liberado .alternativa.errada { border-color: var(--cinza-claro); background: #f0f0f2; opacity: 0.7; }
+
+  .item-vf, .item-soma { background: #f6f8fc; border: 2px solid var(--cinza-claro); border-radius: 10px; padding: 11px 14px; display: flex; align-items: flex-start; gap: 12px; }
+  .item-soma .valor { background: var(--azul-medio); color: white; padding: 4px 10px; border-radius: 6px; font-weight: bold; min-width: 38px; text-align: center; flex-shrink: 0; font-family: 'Courier New', monospace; }
+  .texto-item { flex: 1; }
+  .selecao { display: flex; gap: 8px; margin-left: auto; flex-shrink: 0; }
+  .selecao button { background: white; border: 2px solid var(--cinza); color: var(--cinza); width: 40px; height: 38px; border-radius: 8px; font-family: inherit; font-size: 0.95em; font-weight: bold; cursor: pointer; transition: all 0.15s; }
+  .selecao button:hover { border-color: var(--azul-medio); color: var(--azul-medio); }
+  .selecao button.escolhido-v { background: var(--verde-ok); border-color: var(--verde-ok); color: white; }
+  .selecao button.escolhido-f { background: var(--vermelho); border-color: var(--vermelho); color: white; }
+  body.enviado .selecao button { pointer-events: none; }
+  body.gabarito-liberado .item-vf.acerto, body.gabarito-liberado .item-soma.acerto { background: #e3f4e9; border-color: var(--verde-ok); }
+  body.gabarito-liberado .item-vf.erro, body.gabarito-liberado .item-soma.erro { background: #fbe9e7; border-color: var(--vermelho); }
+  .marcador-correto { display: none; font-size: 0.8em; font-weight: bold; color: var(--verde-ok); margin-top: 4px; }
+  body.gabarito-liberado .marcador-correto { display: block; }
+
+  .soma-display { display: none; margin-top: 10px; background: var(--azul-escuro); color: white; padding: 8px 14px; border-radius: 8px; font-weight: bold; }
+  body.enviado .soma-display { display: block; }
+
+  .explicacao { display: none; margin-top: 12px; padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.93em; background: #eef4ec; border-left: 5px solid var(--verde-ok); }
+  body.gabarito-liberado .explicacao { display: block; }
+  .explicacao strong { color: var(--verde-ok); }
+
+  .botao-enviar-wrap { text-align: center; margin: 26px 0; }
+  #botao-enviar { background: var(--vermelho); color: white; border: none; padding: 16px 40px; border-radius: 12px; font-size: 1.2em; cursor: pointer; font-weight: bold; box-shadow: 0 4px 12px rgba(194,57,43,0.3); font-family: inherit; }
+  #botao-enviar:disabled { background: #d8a39d; cursor: not-allowed; box-shadow: none; }
+
+  .resultado { display: none; background: white; border-radius: 16px; padding: 26px; text-align: center; margin-bottom: 18px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+  body.gabarito-liberado .resultado { display: block; }
+  .resultado .placar { font-size: 2.4em; font-weight: bold; color: var(--azul-medio); }
+  .resultado .msg { font-size: 1.1em; margin-top: 8px; }
+
+  .rodape { text-align: center; color: var(--cinza); font-size: 0.85em; padding: 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="topo">
+    <h1>📋 Simulado — Ciências</h1>
+    <p>9º ano · Biologia + Química · 30 questões · Tema: Do Átomo à Vida</p>
+    <div class="badge">⚛️🧬 PROVA COMBINADA · META: 70% (21/30)</div>
+  </header>
+
+  <div class="barra-codigo">
+    <div class="area-codigo">
+      <h3>✅ Simulado enviado! Anote seu código:</h3>
+      <div class="codigo" id="codigo-display">SIM-00-AA</div>
+      <div class="dica-mae">👩 Mãe/responsável: os 2 números do meio mostram quantas questões foram acertadas (de 30). Digite o código para liberar o gabarito comentado.</div>
+      <div><input type="text" id="input-codigo" placeholder="SIM-XX-YY" maxlength="9"><button onclick="liberarGabarito()">🔓 Liberar gabarito</button></div>
+      <div class="mensagem-erro" id="erro-codigo">❌ Código incorreto. Tente de novo.</div>
+    </div>
+  </div>
+
+  <div class="painel-progresso">
+    <div id="info-salvamento">💾 Carregando…</div>
+    <div class="botoes-progresso">
+      <button onclick="exportarProgresso()">📥 Exportar</button>
+      <label for="importar-input">📤 Importar</label>
+      <input type="file" id="importar-input" accept=".json" onchange="importarProgresso(event)">
+      <button class="aviso" onclick="zerarTudo()">🗑️ Zerar tudo</button>
+    </div>
+  </div>
+
+  <div class="aviso-trava">⚠️ <strong>Regras:</strong> responda TODAS as 30 questões para liberar o envio. Cada questão pode ser de um tipo diferente (leia o enunciado com atenção). Depois de enviar, não dá para mudar. O gabarito só aparece com o código.</div>
+
+  <div class="barra-resp-wrap">
+    <div class="info"><span>Respondidas: <span id="contador-resp">0</span> de 30</span><span>🎯 Responda todas!</span></div>
+    <div class="barra"><div class="preench" id="barra-resp"></div></div>
+  </div>
+
+  <div id="questoes">
+
+  <!-- Q1 ME -->
+  <div class="questao" data-questao="1" data-tipo="me" data-correta="c">
+    <div class="cabecalho"><div class="numero">1</div></div>
+    <div class="enunciado">(UFPR-estilo) Um átomo neutro de cálcio possui 20 prótons. Sua distribuição em camadas (K, L, M, N) é:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q1" value="a"><label>2 – 8 – 10</label></label>
+      <label class="alternativa"><input type="radio" name="q1" value="b"><label>2 – 8 – 18 – 2 (errado: ultrapassa a regra)</label></label>
+      <label class="alternativa"><input type="radio" name="q1" value="c"><label>2 – 8 – 8 – 2</label></label>
+      <label class="alternativa"><input type="radio" name="q1" value="d"><label>2 – 8 – 2 – 8</label></label>
+      <label class="alternativa"><input type="radio" name="q1" value="e"><label>8 – 8 – 2 – 2</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: C.</strong> Com 20 elétrons: K=2, L=8, sobram 10. Pela regra (entre 9 e 17 na penúltima → deixa 8), fica M=8 e N=2. A: soma 20 mas não segue a regra das camadas. B: M não pode ficar com 18 aqui pois sobrariam só 2 e a regra manda deixar 8. D e E: ordem furada.</div>
+  </div>
+
+  <!-- Q2 SOMA -->
+  <div class="questao" data-questao="2" data-tipo="soma">
+    <div class="cabecalho"><div class="numero">2</div></div>
+    <div class="instrucao">Marque V (verdadeiro) ou F (falso) em cada item e some os valores dos VERDADEIROS.</div>
+    <div class="enunciado">Sobre a estrutura do átomo:</div>
+    <div class="itens-bloco">
+      <div class="item-soma" data-valor="01" data-correta="V"><span class="valor">01</span><span class="texto-item">O núcleo concentra prótons e nêutrons.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="02" data-correta="F"><span class="valor">02</span><span class="texto-item">Os elétrons têm carga positiva.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="04" data-correta="V"><span class="valor">04</span><span class="texto-item">A eletrosfera é a região onde ficam os elétrons.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="08" data-correta="V"><span class="valor">08</span><span class="texto-item">O número de prótons identifica o elemento químico.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="16" data-correta="F"><span class="valor">16</span><span class="texto-item">O nêutron tem carga negativa.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+    </div>
+    <div class="soma-display">Sua soma: <span id="soma-q2">00</span></div>
+    <div class="explicacao"><strong>Soma correta: 13</strong> (01+04+08). Itens 02 (elétron é negativo) e 16 (nêutron não tem carga) são falsos.</div>
+  </div>
+
+  <!-- Q3 ME -->
+  <div class="questao" data-questao="3" data-tipo="me" data-correta="b">
+    <div class="cabecalho"><div class="numero">3</div></div>
+    <div class="enunciado">(IFCE-estilo) A distribuição eletrônica do íon Mg²⁺ (Z = 12, perdeu 2 elétrons) é:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q3" value="a"><label>1s² 2s² 2p⁶ 3s²</label></label>
+      <label class="alternativa"><input type="radio" name="q3" value="b"><label>1s² 2s² 2p⁶</label></label>
+      <label class="alternativa"><input type="radio" name="q3" value="c"><label>1s² 2s² 2p⁶ 3s² 3p²</label></label>
+      <label class="alternativa"><input type="radio" name="q3" value="d"><label>1s² 2s² 2p⁴</label></label>
+      <label class="alternativa"><input type="radio" name="q3" value="e"><label>1s² 2s² 2p⁶ 3s² 3p⁶</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: B.</strong> O Mg neutro tem 12 elétrons (…3s²). Como é cátion 2+, perdeu 2 elétrons (os do 3s), ficando com 10: 1s² 2s² 2p⁶. A: é o magnésio neutro, não o íon. C, D, E: número de elétrons errado.</div>
+  </div>
+
+  <!-- Q4 VF -->
+  <div class="questao" data-questao="4" data-tipo="vf">
+    <div class="cabecalho"><div class="numero">4</div></div>
+    <div class="instrucao">Classifique cada afirmação como V (verdadeira) ou F (falsa).</div>
+    <div class="enunciado">Sobre mitose e meiose:</div>
+    <div class="itens-bloco">
+      <div class="item-vf" data-item="1" data-correta="V"><span class="texto-item">A mitose forma 2 células idênticas à célula-mãe.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="2" data-correta="V"><span class="texto-item">A meiose forma 4 células haploides e diferentes entre si.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="3" data-correta="F"><span class="texto-item">O crossing-over acontece durante a mitose.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="4" data-correta="V"><span class="texto-item">A mitose é chamada de divisão equacional.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+    </div>
+    <div class="explicacao"><strong>V – V – F – V.</strong> O item 3 é falso: o crossing-over ocorre na MEIOSE (meiose I), não na mitose.</div>
+  </div>
+
+  <!-- Q5 ME -->
+  <div class="questao" data-questao="5" data-tipo="me" data-correta="d">
+    <div class="cabecalho"><div class="numero">5</div></div>
+    <div class="enunciado">A célula formada na fecundação, pela fusão dos núcleos do espermatozoide e do ovócito, é o:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q5" value="a"><label>Blastômero, que é haploide</label></label>
+      <label class="alternativa"><input type="radio" name="q5" value="b"><label>Gameta, que é diploide</label></label>
+      <label class="alternativa"><input type="radio" name="q5" value="c"><label>Folheto embrionário</label></label>
+      <label class="alternativa"><input type="radio" name="q5" value="d"><label>Zigoto, que é diploide (2n)</label></label>
+      <label class="alternativa"><input type="radio" name="q5" value="e"><label>Esporo</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: D.</strong> A união dos dois gametas (n + n) forma o zigoto, que é 2n. A: blastômero vem depois e não é "haploide". B: gameta é o que se une, e é haploide. C e E: conceitos diferentes.</div>
+  </div>
+
+  <!-- Q6 ME -->
+  <div class="questao" data-questao="6" data-tipo="me" data-correta="a">
+    <div class="cabecalho"><div class="numero">6</div></div>
+    <div class="enunciado">(EsPCEx-estilo) Sobre a tabela periódica atual, é correto afirmar que:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q6" value="a"><label>Os elementos estão em ordem crescente de número atômico.</label></label>
+      <label class="alternativa"><input type="radio" name="q6" value="b"><label>Os elementos estão em ordem de massa atômica, como propôs Moseley.</label></label>
+      <label class="alternativa"><input type="radio" name="q6" value="c"><label>Existem 7 colunas e 18 linhas.</label></label>
+      <label class="alternativa"><input type="radio" name="q6" value="d"><label>Elementos da mesma linha têm propriedades químicas iguais.</label></label>
+      <label class="alternativa"><input type="radio" name="q6" value="e"><label>Mendeleev usou o número atômico como critério.</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: A.</strong> B: massa era a ideia de Mendeleev; Moseley propôs número atômico. C: são 7 linhas (períodos) e 18 colunas (grupos). D: quem tem propriedades parecidas é a mesma coluna (família), não linha. E: foi Moseley quem usou o número atômico.</div>
+  </div>
+
+  <!-- Q7 SOMA -->
+  <div class="questao" data-questao="7" data-tipo="soma">
+    <div class="cabecalho"><div class="numero">7</div></div>
+    <div class="instrucao">Marque V ou F em cada item e some os valores dos VERDADEIROS.</div>
+    <div class="enunciado">Sobre os tipos de elementos químicos:</div>
+    <div class="itens-bloco">
+      <div class="item-soma" data-valor="01" data-correta="V"><span class="valor">01</span><span class="texto-item">Os metais tendem a perder elétrons e formar cátions.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="02" data-correta="V"><span class="valor">02</span><span class="texto-item">Os gases nobres são pouco reativos.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="04" data-correta="F"><span class="valor">04</span><span class="texto-item">Os ametais são todos sólidos e bons condutores.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="08" data-correta="V"><span class="valor">08</span><span class="texto-item">O hidrogênio é o elemento mais abundante do universo.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="16" data-correta="F"><span class="valor">16</span><span class="texto-item">Elementos artificiais são sempre muito estáveis.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+    </div>
+    <div class="soma-display">Sua soma: <span id="soma-q7">00</span></div>
+    <div class="explicacao"><strong>Soma correta: 11</strong> (01+02+08). Item 04 falso (ametais são maus condutores e podem ser líquidos/gasosos). Item 16 falso (artificiais costumam ser instáveis).</div>
+  </div>
+
+  <!-- Q8 ME -->
+  <div class="questao" data-questao="8" data-tipo="me" data-correta="b">
+    <div class="cabecalho"><div class="numero">8</div></div>
+    <div class="enunciado">Em qual fase do desenvolvimento embrionário começa a se formar o sistema nervoso (com o tubo neural)?</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q8" value="a"><label>Segmentação</label></label>
+      <label class="alternativa"><input type="radio" name="q8" value="b"><label>Organogênese (neurulação)</label></label>
+      <label class="alternativa"><input type="radio" name="q8" value="c"><label>Gastrulação</label></label>
+      <label class="alternativa"><input type="radio" name="q8" value="d"><label>Fecundação</label></label>
+      <label class="alternativa"><input type="radio" name="q8" value="e"><label>Formação da mórula</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: B.</strong> O tubo neural (futuro sistema nervoso) e a notocorda se formam na organogênese (nêurula). Segmentação forma mórula/blástula; gastrulação forma os folhetos embrionários.</div>
+  </div>
+
+  <!-- Q9 ME (numeral romano) -->
+  <div class="questao" data-questao="9" data-tipo="me" data-correta="c">
+    <div class="cabecalho"><div class="numero">9</div></div>
+    <div class="enunciado">Analise as afirmações sobre íons:</div>
+    <div class="instrucao">I. Cátion é o átomo que perdeu elétrons e ficou positivo.<br>II. Ânion é o átomo que ganhou elétrons e ficou negativo.<br>III. Os metais tendem a formar ânions.<br>IV. O O²⁻ é um átomo de oxigênio que ganhou 2 elétrons.</div>
+    <div class="enunciado">Estão CORRETAS apenas:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q9" value="a"><label>I e III</label></label>
+      <label class="alternativa"><input type="radio" name="q9" value="b"><label>II e III</label></label>
+      <label class="alternativa"><input type="radio" name="q9" value="c"><label>I, II e IV</label></label>
+      <label class="alternativa"><input type="radio" name="q9" value="d"><label>III e IV</label></label>
+      <label class="alternativa"><input type="radio" name="q9" value="e"><label>I, II, III e IV</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: C.</strong> I, II e IV estão certas. A III é falsa: os metais formam CÁTIONS (positivos), não ânions. Quem forma ânion é o ametal.</div>
+  </div>
+
+  <!-- Q10 ME -->
+  <div class="questao" data-questao="10" data-tipo="me" data-correta="d">
+    <div class="cabecalho"><div class="numero">10</div></div>
+    <div class="enunciado">A meiose é chamada de divisão "reducional" porque:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q10" value="a"><label>Forma células maiores que a célula-mãe</label></label>
+      <label class="alternativa"><input type="radio" name="q10" value="b"><label>Mantém o mesmo número de cromossomos</label></label>
+      <label class="alternativa"><input type="radio" name="q10" value="c"><label>Acontece só em uma etapa</label></label>
+      <label class="alternativa"><input type="radio" name="q10" value="d"><label>Reduz pela metade o número de cromossomos das células-filhas</label></label>
+      <label class="alternativa"><input type="radio" name="q10" value="e"><label>Faz cópias idênticas da célula-mãe</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: D.</strong> A meiose reduz o número de cromossomos pela metade (de 2n para n). B e E descrevem a mitose. C é falso (a meiose tem duas etapas: meiose I e II).</div>
+  </div>
+
+  <!-- Q11 VF -->
+  <div class="questao" data-questao="11" data-tipo="vf">
+    <div class="cabecalho"><div class="numero">11</div></div>
+    <div class="instrucao">Classifique cada afirmação como V ou F.</div>
+    <div class="enunciado">Sobre as camadas e subníveis eletrônicos:</div>
+    <div class="itens-bloco">
+      <div class="item-vf" data-item="1" data-correta="V"><span class="texto-item">Existem 7 camadas, de K a Q.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="2" data-correta="F"><span class="texto-item">A camada K comporta no máximo 8 elétrons.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="3" data-correta="V"><span class="texto-item">No diagrama de Linus Pauling, o subnível 4s é preenchido antes do 3d.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="4" data-correta="V"><span class="texto-item">O subnível d comporta no máximo 10 elétrons.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+    </div>
+    <div class="explicacao"><strong>V – F – V – V.</strong> Item 2 falso: a camada K comporta no máximo 2 elétrons (não 8).</div>
+  </div>
+
+  <!-- Q12 ME -->
+  <div class="questao" data-questao="12" data-tipo="me" data-correta="c">
+    <div class="cabecalho"><div class="numero">12</div></div>
+    <div class="enunciado">(IFSul-estilo) O alumínio forma o cátion trivalente (Al³⁺). Sabendo que o Al neutro tem Z = 13, a distribuição eletrônica do íon Al³⁺ é:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q12" value="a"><label>1s² 2s² 2p⁶ 3s² 3p¹</label></label>
+      <label class="alternativa"><input type="radio" name="q12" value="b"><label>1s² 2s² 2p⁶ 3s²</label></label>
+      <label class="alternativa"><input type="radio" name="q12" value="c"><label>1s² 2s² 2p⁶</label></label>
+      <label class="alternativa"><input type="radio" name="q12" value="d"><label>1s² 2s² 2p⁶ 3s² 3p⁴</label></label>
+      <label class="alternativa"><input type="radio" name="q12" value="e"><label>1s² 2s² 2p⁴</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: C.</strong> O Al neutro tem 13 elétrons. Como perdeu 3 (cátion 3+), fica com 10: 1s² 2s² 2p⁶. A: é o alumínio neutro. As outras têm número de elétrons errado.</div>
+  </div>
+
+  <!-- Q13 ME -->
+  <div class="questao" data-questao="13" data-tipo="me" data-correta="a">
+    <div class="cabecalho"><div class="numero">13</div></div>
+    <div class="enunciado">Os gêmeos dizigóticos (fraternos) são geneticamente diferentes porque:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q13" value="a"><label>Vêm de dois zigotos diferentes (2 óvulos fecundados por 2 espermatozoides)</label></label>
+      <label class="alternativa"><input type="radio" name="q13" value="b"><label>Vêm de um único zigoto que se dividiu</label></label>
+      <label class="alternativa"><input type="radio" name="q13" value="c"><label>Sofrem crossing-over depois do nascimento</label></label>
+      <label class="alternativa"><input type="radio" name="q13" value="d"><label>Têm o mesmo material genético</label></label>
+      <label class="alternativa"><input type="radio" name="q13" value="e"><label>São sempre do mesmo sexo</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: A.</strong> "Di" = 2 zigotos → DNA diferente. B e D descrevem os monozigóticos (idênticos). C não faz sentido. E é falso: podem ser de sexos diferentes.</div>
+  </div>
+
+  <!-- Q14 SOMA -->
+  <div class="questao" data-questao="14" data-tipo="soma">
+    <div class="cabecalho"><div class="numero">14</div></div>
+    <div class="instrucao">Marque V ou F e some os valores dos VERDADEIROS.</div>
+    <div class="enunciado">Sobre o desenvolvimento embrionário:</div>
+    <div class="itens-bloco">
+      <div class="item-soma" data-valor="01" data-correta="V"><span class="valor">01</span><span class="texto-item">A segmentação forma a mórula e a blástula.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="02" data-correta="V"><span class="valor">02</span><span class="texto-item">Na gastrulação surgem os folhetos embrionários.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="04" data-correta="F"><span class="valor">04</span><span class="texto-item">O zigoto vira embrião por meiose.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="08" data-correta="V"><span class="valor">08</span><span class="texto-item">Os blastômeros são células indiferenciadas do início do desenvolvimento.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="16" data-correta="V"><span class="valor">16</span><span class="texto-item">Na espécie humana, a partir da 9ª semana o organismo passa a ser chamado de feto.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+    </div>
+    <div class="soma-display">Sua soma: <span id="soma-q14">00</span></div>
+    <div class="explicacao"><strong>Soma correta: 27</strong> (01+02+08+16). Item 04 falso: o zigoto vira embrião por MITOSE, não meiose.</div>
+  </div>
+
+  <!-- Q15 ME -->
+  <div class="questao" data-questao="15" data-tipo="me" data-correta="b">
+    <div class="cabecalho"><div class="numero">15</div></div>
+    <div class="enunciado">(PUC-RJ-estilo) Na última camada (camada de valência) do átomo de argônio (gás nobre), há:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q15" value="a"><label>2 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q15" value="b"><label>8 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q15" value="c"><label>4 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q15" value="d"><label>18 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q15" value="e"><label>1 elétron</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: B.</strong> Gases nobres (exceto o hélio) têm 8 elétrons na camada de valência, o que lhes dá estabilidade. O hélio é a exceção, com 2.</div>
+  </div>
+
+  <!-- Q16 VF -->
+  <div class="questao" data-questao="16" data-tipo="vf">
+    <div class="cabecalho"><div class="numero">16</div></div>
+    <div class="instrucao">Classifique cada afirmação como V ou F.</div>
+    <div class="enunciado">Sobre ploidia e tipos de célula:</div>
+    <div class="itens-bloco">
+      <div class="item-vf" data-item="1" data-correta="V"><span class="texto-item">Células somáticas (do corpo) são diploides (2n).<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="2" data-correta="V"><span class="texto-item">Os gametas são haploides (n).<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="3" data-correta="F"><span class="texto-item">Nos humanos, n corresponde a 46 cromossomos.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="4" data-correta="V"><span class="texto-item">Células eucarióticas têm o material genético dentro de um núcleo.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+    </div>
+    <div class="explicacao"><strong>V – V – F – V.</strong> Item 3 falso: nos humanos n = 23 cromossomos (46 é o 2n, das células do corpo).</div>
+  </div>
+
+  <!-- Q17 ME -->
+  <div class="questao" data-questao="17" data-tipo="me" data-correta="e">
+    <div class="cabecalho"><div class="numero">17</div></div>
+    <div class="enunciado">(UFAM-estilo) Os subníveis de energia s, p, d e f comportam, no máximo, respectivamente:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q17" value="a"><label>2, 8, 18, 32 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q17" value="b"><label>1, 2, 3, 4 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q17" value="c"><label>2, 4, 6, 8 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q17" value="d"><label>8, 8, 8, 8 elétrons</label></label>
+      <label class="alternativa"><input type="radio" name="q17" value="e"><label>2, 6, 10, 14 elétrons</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: E.</strong> s=2, p=6, d=10, f=14. A alternativa A (2,8,18,32) confunde com os máximos das CAMADAS, não dos subníveis.</div>
+  </div>
+
+  <!-- Q18 ME -->
+  <div class="questao" data-questao="18" data-tipo="me" data-correta="c">
+    <div class="cabecalho"><div class="numero">18</div></div>
+    <div class="enunciado">A mitose é importante para os seres vivos por vários motivos, EXCETO:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q18" value="a"><label>Reposição e regeneração de tecidos lesados</label></label>
+      <label class="alternativa"><input type="radio" name="q18" value="b"><label>Crescimento do corpo</label></label>
+      <label class="alternativa"><input type="radio" name="q18" value="c"><label>Produção dos gametas com metade dos cromossomos</label></label>
+      <label class="alternativa"><input type="radio" name="q18" value="d"><label>Reprodução assexuada de alguns seres</label></label>
+      <label class="alternativa"><input type="radio" name="q18" value="e"><label>Substituição de células mortas por novas</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: C.</strong> Quem produz gametas (com metade dos cromossomos) é a MEIOSE, não a mitose. As demais são funções reais da mitose.</div>
+  </div>
+
+  <!-- Q19 SOMA -->
+  <div class="questao" data-questao="19" data-tipo="soma">
+    <div class="cabecalho"><div class="numero">19</div></div>
+    <div class="instrucao">Marque V ou F e some os valores dos VERDADEIROS.</div>
+    <div class="enunciado">Sobre a tabela periódica e seus cientistas:</div>
+    <div class="itens-bloco">
+      <div class="item-soma" data-valor="01" data-correta="V"><span class="valor">01</span><span class="texto-item">Mendeleev organizou os elementos em ordem de massa atômica.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="02" data-correta="V"><span class="valor">02</span><span class="texto-item">Moseley propôs usar o número atômico como critério.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="04" data-correta="F"><span class="valor">04</span><span class="texto-item">A tabela tem 18 linhas e 7 colunas.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="08" data-correta="V"><span class="valor">08</span><span class="texto-item">Elementos da mesma família (coluna) têm propriedades químicas parecidas.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="16" data-correta="F"><span class="valor">16</span><span class="texto-item">Hoje a tabela está organizada em ordem de massa atômica.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+    </div>
+    <div class="soma-display">Sua soma: <span id="soma-q19">00</span></div>
+    <div class="explicacao"><strong>Soma correta: 11</strong> (01+02+08). Item 04 falso (são 7 linhas e 18 colunas). Item 16 falso (hoje é por número atômico).</div>
+  </div>
+
+  <!-- Q20 ME -->
+  <div class="questao" data-questao="20" data-tipo="me" data-correta="b">
+    <div class="cabecalho"><div class="numero">20</div></div>
+    <div class="enunciado">O crossing-over (permutação) é importante porque:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q20" value="a"><label>Mantém os gametas idênticos entre si</label></label>
+      <label class="alternativa"><input type="radio" name="q20" value="b"><label>Aumenta a variabilidade genética, ao trocar genes entre cromossomos homólogos</label></label>
+      <label class="alternativa"><input type="radio" name="q20" value="c"><label>Duplica o número de cromossomos</label></label>
+      <label class="alternativa"><input type="radio" name="q20" value="d"><label>Acontece na mitose das células do corpo</label></label>
+      <label class="alternativa"><input type="radio" name="q20" value="e"><label>Forma o zigoto</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: B.</strong> Cromossomos homólogos trocam pedaços na meiose I, aumentando a variabilidade. A é o oposto. C e E são outros processos. D é falso (ocorre na meiose).</div>
+  </div>
+
+  <!-- Q21 ME -->
+  <div class="questao" data-questao="21" data-tipo="me" data-correta="d">
+    <div class="cabecalho"><div class="numero">21</div></div>
+    <div class="enunciado">(Col. Naval-estilo) A distribuição 1s² 2s² 2p⁶ 3s¹ refere-se a um átomo que é:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q21" value="a"><label>Um gás nobre, pois tem a camada cheia</label></label>
+      <label class="alternativa"><input type="radio" name="q21" value="b"><label>Um ametal com 7 elétrons na valência</label></label>
+      <label class="alternativa"><input type="radio" name="q21" value="c"><label>Um cátion bivalente</label></label>
+      <label class="alternativa"><input type="radio" name="q21" value="d"><label>Um metal alcalino (1 elétron na camada de valência)</label></label>
+      <label class="alternativa"><input type="radio" name="q21" value="e"><label>Um nêutron</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: D.</strong> A última camada (3s¹) tem 1 elétron na valência → família 1A (metais alcalinos). A: gás nobre teria 8 na valência. B: ametal teria mais elétrons na última camada.</div>
+  </div>
+
+  <!-- Q22 VF -->
+  <div class="questao" data-questao="22" data-tipo="vf">
+    <div class="cabecalho"><div class="numero">22</div></div>
+    <div class="instrucao">Classifique cada afirmação como V ou F.</div>
+    <div class="enunciado">Sobre a formação de gêmeos:</div>
+    <div class="itens-bloco">
+      <div class="item-vf" data-item="1" data-correta="V"><span class="texto-item">Gêmeos monozigóticos vêm de um único zigoto que se separa em dois.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="2" data-correta="V"><span class="texto-item">Gêmeos monozigóticos têm o mesmo material genético.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="3" data-correta="V"><span class="texto-item">Gêmeos dizigóticos vêm de dois espermatozoides e dois óvulos diferentes.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="4" data-correta="F"><span class="texto-item">Gêmeos dizigóticos têm sempre o mesmo genótipo.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+    </div>
+    <div class="explicacao"><strong>V – V – V – F.</strong> Item 4 falso: dizigóticos (fraternos) têm genótipos DIFERENTES, como irmãos comuns.</div>
+  </div>
+
+  <!-- Q23 ME -->
+  <div class="questao" data-questao="23" data-tipo="me" data-correta="a">
+    <div class="cabecalho"><div class="numero">23</div></div>
+    <div class="enunciado">(CPS-estilo) A quimioterapia age bloqueando a produção de novas células. Por isso, podemos dizer que ela atua:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q23" value="a"><label>Inibindo as mitoses responsáveis pela multiplicação celular</label></label>
+      <label class="alternativa"><input type="radio" name="q23" value="b"><label>Bloqueando a respiração das mitocôndrias</label></label>
+      <label class="alternativa"><input type="radio" name="q23" value="c"><label>Acelerando a renovação das células sadias</label></label>
+      <label class="alternativa"><input type="radio" name="q23" value="d"><label>Impedindo a digestão pelos lisossomos</label></label>
+      <label class="alternativa"><input type="radio" name="q23" value="e"><label>Aumentando o número de cromossomos</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: A.</strong> O câncer é multiplicação descontrolada de células (mitoses). A quimioterapia bloqueia essas mitoses — por isso afeta também tecidos de renovação rápida (cabelo, etc.).</div>
+  </div>
+
+  <!-- Q24 SOMA -->
+  <div class="questao" data-questao="24" data-tipo="soma">
+    <div class="cabecalho"><div class="numero">24</div></div>
+    <div class="instrucao">Marque V ou F e some os valores dos VERDADEIROS.</div>
+    <div class="enunciado">Sobre a meiose:</div>
+    <div class="itens-bloco">
+      <div class="item-soma" data-valor="01" data-correta="V"><span class="valor">01</span><span class="texto-item">A meiose ocorre em duas etapas: meiose I e meiose II.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="02" data-correta="V"><span class="valor">02</span><span class="texto-item">Ao final, formam-se 4 células haploides.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="04" data-correta="V"><span class="valor">04</span><span class="texto-item">É usada para produção de gametas ou esporos.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="08" data-correta="F"><span class="valor">08</span><span class="texto-item">As células-filhas são idênticas à célula-mãe.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="16" data-correta="F"><span class="valor">16</span><span class="texto-item">Na meiose I, separam-se as cromátides irmãs.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+    </div>
+    <div class="soma-display">Sua soma: <span id="soma-q24">00</span></div>
+    <div class="explicacao"><strong>Soma correta: 07</strong> (01+02+04). Item 08 falso (as células são diferentes). Item 16 falso (na meiose I separam-se os cromossomos HOMÓLOGOS; as cromátides irmãs separam-se na meiose II).</div>
+  </div>
+
+  <!-- Q25 ME -->
+  <div class="questao" data-questao="25" data-tipo="me" data-correta="a">
+    <div class="cabecalho"><div class="numero">25</div></div>
+    <div class="enunciado">(Unirio-estilo) Considere os elementos A, B e C com números atômicos 20, 50 e 54. Qual deles é um gás nobre?</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q25" value="a"><label>C (Z = 54), pois tem 8 elétrons na camada de valência</label></label>
+      <label class="alternativa"><input type="radio" name="q25" value="b"><label>A (Z = 20), pois é o menor</label></label>
+      <label class="alternativa"><input type="radio" name="q25" value="c"><label>B (Z = 50), pois é o do meio</label></label>
+      <label class="alternativa"><input type="radio" name="q25" value="d"><label>Nenhum é gás nobre</label></label>
+      <label class="alternativa"><input type="radio" name="q25" value="e"><label>Todos os três são gases nobres</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: A.</strong> Fazendo a distribuição, o elemento de Z=54 (xenônio) termina com 8 elétrons na camada de valência, característica dos gases nobres. A (Z=20) é o cálcio (alcalinoterroso) e B (Z=50) é o estanho.</div>
+  </div>
+
+  <!-- Q26 VF -->
+  <div class="questao" data-questao="26" data-tipo="vf">
+    <div class="cabecalho"><div class="numero">26</div></div>
+    <div class="instrucao">Classifique cada afirmação como V ou F.</div>
+    <div class="enunciado">Sobre a reprodução humana e as divisões celulares:</div>
+    <div class="itens-bloco">
+      <div class="item-vf" data-item="1" data-correta="V"><span class="texto-item">A meiose produz os gametas, que se unem na fecundação.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="2" data-correta="F"><span class="texto-item">O zigoto se desenvolve em embrião por meio de meioses sucessivas.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="3" data-correta="V"><span class="texto-item">O zigoto é diploide (2n).<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+      <div class="item-vf" data-item="4" data-correta="F"><span class="texto-item">Os gametas são diploides.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherVF(this,'V')">V</button><button onclick="escolherVF(this,'F')">F</button></div></div>
+    </div>
+    <div class="explicacao"><strong>V – F – V – F.</strong> Item 2 falso (o zigoto vira embrião por MITOSE). Item 4 falso (gametas são haploides, n).</div>
+  </div>
+
+  <!-- Q27 ME -->
+  <div class="questao" data-questao="27" data-tipo="me" data-correta="c">
+    <div class="cabecalho"><div class="numero">27</div></div>
+    <div class="enunciado">Qual sequência representa corretamente os processos, do início ao fim, na reprodução humana?</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q27" value="a"><label>Fecundação → meiose → gametas → mitose</label></label>
+      <label class="alternativa"><input type="radio" name="q27" value="b"><label>Mitose → gametas → fecundação → meiose</label></label>
+      <label class="alternativa"><input type="radio" name="q27" value="c"><label>Meiose → gametas → fecundação → zigoto → mitoses</label></label>
+      <label class="alternativa"><input type="radio" name="q27" value="d"><label>Zigoto → meiose → gametas → fecundação</label></label>
+      <label class="alternativa"><input type="radio" name="q27" value="e"><label>Gametas → mitose → meiose → embrião</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: C.</strong> Primeiro a meiose faz os gametas (n); eles se unem na fecundação formando o zigoto (2n); depois vêm as mitoses que formam o embrião.</div>
+  </div>
+
+  <!-- Q28 ME -->
+  <div class="questao" data-questao="28" data-tipo="me" data-correta="b">
+    <div class="cabecalho"><div class="numero">28</div></div>
+    <div class="enunciado">(UTFPR-estilo) Sobre o nitrogênio (Z = 7), é correto afirmar que:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q28" value="a"><label>Pertence ao 3º período da tabela</label></label>
+      <label class="alternativa"><input type="radio" name="q28" value="b"><label>Possui 5 elétrons na última camada (pertence ao grupo 15 ou 5A)</label></label>
+      <label class="alternativa"><input type="radio" name="q28" value="c"><label>Sua distribuição em camadas é K–2, L–2, M–3</label></label>
+      <label class="alternativa"><input type="radio" name="q28" value="d"><label>Seu símbolo é Ni</label></label>
+      <label class="alternativa"><input type="radio" name="q28" value="e"><label>É um gás nobre</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: B.</strong> N (Z=7): K=2, L=5 → 5 elétrons na valência → grupo 15 (5A). A: está no 2º período. C: distribuição errada (seria K–2, L–5). D: o símbolo do nitrogênio é N (Ni é níquel). E: não é gás nobre.</div>
+  </div>
+
+  <!-- Q29 SOMA -->
+  <div class="questao" data-questao="29" data-tipo="soma">
+    <div class="cabecalho"><div class="numero">29</div></div>
+    <div class="instrucao">Marque V ou F e some os valores dos VERDADEIROS.</div>
+    <div class="enunciado">Comparando mitose e meiose:</div>
+    <div class="itens-bloco">
+      <div class="item-soma" data-valor="01" data-correta="V"><span class="valor">01</span><span class="texto-item">A mitose forma 2 células e a meiose forma 4 células.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="02" data-correta="V"><span class="valor">02</span><span class="texto-item">A mitose é equacional e a meiose é reducional.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="04" data-correta="F"><span class="valor">04</span><span class="texto-item">Tanto a mitose quanto a meiose formam células idênticas à mãe.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="08" data-correta="V"><span class="valor">08</span><span class="texto-item">A meiose aumenta a variabilidade genética por causa do crossing-over.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+      <div class="item-soma" data-valor="16" data-correta="F"><span class="valor">16</span><span class="texto-item">A mitose forma células com metade dos cromossomos.<div class="marcador-correto"></div></span><div class="selecao"><button onclick="escolherSoma(this,'V')">V</button><button onclick="escolherSoma(this,'F')">F</button></div></div>
+    </div>
+    <div class="soma-display">Sua soma: <span id="soma-q29">00</span></div>
+    <div class="explicacao"><strong>Soma correta: 11</strong> (01+02+08). Item 04 falso (só a mitose faz idênticas). Item 16 falso (quem reduz pela metade é a meiose).</div>
+  </div>
+
+  <!-- Q30 ME -->
+  <div class="questao" data-questao="30" data-tipo="me" data-correta="c">
+    <div class="cabecalho"><div class="numero">30</div></div>
+    <div class="enunciado">O número de elétrons na camada de valência indica a família do elemento. Um elemento com 7 elétrons na camada de valência pertence ao grupo:</div>
+    <div class="alternativas">
+      <label class="alternativa"><input type="radio" name="q30" value="a"><label>1 ou 1A</label></label>
+      <label class="alternativa"><input type="radio" name="q30" value="b"><label>2 ou 2A</label></label>
+      <label class="alternativa"><input type="radio" name="q30" value="c"><label>17 ou 7A</label></label>
+      <label class="alternativa"><input type="radio" name="q30" value="d"><label>18 ou 8A</label></label>
+      <label class="alternativa"><input type="radio" name="q30" value="e"><label>14 ou 4A</label></label>
+    </div>
+    <div class="explicacao"><strong>Resposta: C.</strong> 7 elétrons na valência → grupo 17 (7A), os halogênios. 1A tem 1 elétron, 2A tem 2, 8A tem 8 (gases nobres), 4A tem 4.</div>
+  </div>
+
+  </div>
+
+  <div class="botao-enviar-wrap">
+    <button id="botao-enviar" disabled onclick="enviarSimulado()">📨 Enviar Simulado</button>
+  </div>
+
+  <div class="resultado">
+    <div class="placar"><span id="acertos">0</span> / 30</div>
+    <div class="msg" id="mensagem-resultado"></div>
+  </div>
+
+  <footer class="rodape">📋 Simulado de Ciências — Química caps. 3 e 4 + Biologia cap. 3 — 9º ano</footer>
+</div>
+
+<script>
+  const CHAVE = 'simulado_ciencias_atomo_vida_v1';
+  const TOTAL = 30;
+  const PREFIXO_CODIGO = 'SIM';
+  let enviado = false;
+  let codigoGerado = null;
+
+  function gerarCodigo(acertos){
+    const letras='ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const yy=letras[Math.floor(Math.random()*letras.length)]+letras[Math.floor(Math.random()*letras.length)];
+    return PREFIXO_CODIGO+'-'+acertos.toString().padStart(2,'0')+'-'+yy;
+  }
+  function obterEstado(){
+    try{ const d=localStorage.getItem(CHAVE); if(!d) return {respostas:{},enviado:false,gabaritoLiberado:false,data:null}; return JSON.parse(d);}catch(e){return {respostas:{},enviado:false,gabaritoLiberado:false,data:null};}
+  }
+  function salvar(estado){ estado.data=new Date().toISOString(); localStorage.setItem(CHAVE,JSON.stringify(estado)); atualizarInfoSalvamento(estado.data); }
+  function atualizarInfoSalvamento(dataISO){
+    const info=document.getElementById('info-salvamento');
+    if(dataISO){const d=new Date(dataISO); info.innerHTML='💾 Último salvamento: <strong>'+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</strong>';}
+    else info.innerHTML='💾 Nenhum progresso salvo ainda. Boa sorte! 📋';
+  }
+  function questaoCompleta(q){
+    const tipo=q.dataset.tipo;
+    if(tipo==='me') return !!document.querySelector('input[name="q'+q.dataset.questao+'"]:checked');
+    if(tipo==='vf'){ return Array.from(q.querySelectorAll('.item-vf')).every(it=>it.dataset.escolha); }
+    if(tipo==='soma'){ return Array.from(q.querySelectorAll('.item-soma')).every(it=>it.dataset.escolha); }
+    return false;
+  }
+  function atualizarBarra(){
+    let completas=0;
+    document.querySelectorAll('.questao').forEach(q=>{ if(questaoCompleta(q)) completas++; });
+    document.getElementById('contador-resp').textContent=completas;
+    document.getElementById('barra-resp').style.width=(completas/TOTAL*100)+'%';
+    document.getElementById('botao-enviar').disabled=(completas<TOTAL);
+  }
+  function atualizarSoma(q){
+    let soma=0;
+    q.querySelectorAll('.item-soma').forEach(it=>{ if(it.dataset.escolha==='V') soma+=parseInt(it.dataset.valor); });
+    const el=document.getElementById('soma-q'+q.dataset.questao); if(el) el.textContent=soma.toString().padStart(2,'0');
+  }
+
+  // ME
+  document.querySelectorAll('.questao[data-tipo="me"] input[type="radio"]').forEach(radio=>{
+    radio.addEventListener('change',()=>{
+      if(enviado)return;
+      const q=radio.closest('.questao');
+      q.querySelectorAll('.alternativa').forEach(a=>a.classList.remove('selecionada'));
+      radio.closest('.alternativa').classList.add('selecionada');
+      const e=obterEstado(); e.respostas['q'+q.dataset.questao]={tipo:'me',valor:radio.value}; salvar(e); atualizarBarra();
+    });
+  });
+  // VF
+  function escolherVF(btn,val){
+    if(enviado)return;
+    const item=btn.closest('.item-vf'); const q=item.closest('.questao');
+    item.dataset.escolha=val;
+    item.querySelectorAll('.selecao button').forEach(b=>b.classList.remove('escolhido-v','escolhido-f'));
+    btn.classList.add(val==='V'?'escolhido-v':'escolhido-f');
+    const e=obterEstado(); const chave='q'+q.dataset.questao;
+    if(!e.respostas[chave]||e.respostas[chave].tipo!=='vf') e.respostas[chave]={tipo:'vf',itens:{}};
+    e.respostas[chave].itens[item.dataset.item]=val; salvar(e); atualizarBarra();
+  }
+  // SOMA
+  function escolherSoma(btn,val){
+    if(enviado)return;
+    const item=btn.closest('.item-soma'); const q=item.closest('.questao');
+    item.dataset.escolha=val;
+    item.querySelectorAll('.selecao button').forEach(b=>b.classList.remove('escolhido-v','escolhido-f'));
+    btn.classList.add(val==='V'?'escolhido-v':'escolhido-f');
+    atualizarSoma(q);
+    const e=obterEstado(); const chave='q'+q.dataset.questao;
+    if(!e.respostas[chave]||e.respostas[chave].tipo!=='soma') e.respostas[chave]={tipo:'soma',itens:{}};
+    e.respostas[chave].itens[item.dataset.valor]=val; salvar(e); atualizarBarra();
+  }
+
+  function calcularAcertos(){
+    let acertos=0;
+    document.querySelectorAll('.questao').forEach(q=>{
+      const tipo=q.dataset.tipo;
+      if(tipo==='me'){ const sel=document.querySelector('input[name="q'+q.dataset.questao+'"]:checked'); if(sel&&sel.value===q.dataset.correta)acertos++; }
+      else { const seletor=tipo==='vf'?'.item-vf':'.item-soma'; let todas=true;
+        q.querySelectorAll(seletor).forEach(it=>{ if(it.dataset.escolha!==it.dataset.correta) todas=false; });
+        if(todas)acertos++; }
+    });
+    return acertos;
+  }
+
+  function enviarSimulado(){
+    if(enviado)return; enviado=true; document.body.classList.add('enviado');
+    document.querySelectorAll('.questao[data-tipo="me"]').forEach(q=>{
+      const correta=q.dataset.correta; const sel=document.querySelector('input[name="q'+q.dataset.questao+'"]:checked');
+      q.querySelectorAll('.alternativa').forEach(alt=>{ const val=alt.querySelector('input').value;
+        if(val===correta)alt.classList.add('correta'); if(sel&&val===sel.value&&val!==correta)alt.classList.add('errada'); });
+    });
+    document.querySelectorAll('.questao[data-tipo="vf"], .questao[data-tipo="soma"]').forEach(q=>{
+      const seletor=q.dataset.tipo==='vf'?'.item-vf':'.item-soma';
+      q.querySelectorAll(seletor).forEach(it=>{
+        const esc=it.dataset.escolha; const cor=it.dataset.correta;
+        if(esc===cor)it.classList.add('acerto'); else it.classList.add('erro');
+        const m=it.querySelector('.marcador-correto'); if(m)m.textContent='Correto: '+(cor==='V'?'Verdadeiro':'Falso');
+      });
+    });
+    const acertos=calcularAcertos(); codigoGerado=gerarCodigo(acertos);
+    document.getElementById('codigo-display').textContent=codigoGerado;
+    document.getElementById('input-codigo').placeholder=codigoGerado;
+    const e=obterEstado(); e.enviado=true; e.codigo=codigoGerado; e.acertos=acertos; salvar(e);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function mensagem(acertos){
+    const pct=acertos/TOTAL*100;
+    if(pct>=90) return '🌟 Excelente! Você dominou os dois capítulos!';
+    if(pct>=70) return '🧬 Muito bem! Passou da meta (70%). Revise o que errou.';
+    if(pct>=50) return '⚗️ Quase lá! Volte ao Resumo e à Leitura Guiada nos temas que errou.';
+    return '💪 Não desanime! Refaça a Leitura Guiada com calma e tente de novo.';
+  }
+
+  function liberarGabarito(){
+    const input=document.getElementById('input-codigo').value.trim().toUpperCase();
+    if(input===codigoGerado){
+      document.body.classList.add('gabarito-liberado');
+      const e=obterEstado(); e.gabaritoLiberado=true; salvar(e);
+      const acertos=e.acertos!=null?e.acertos:calcularAcertos();
+      document.getElementById('acertos').textContent=acertos;
+      document.getElementById('mensagem-resultado').textContent=mensagem(acertos);
+    } else {
+      document.getElementById('erro-codigo').style.display='block';
+      setTimeout(()=>document.getElementById('erro-codigo').style.display='none',3000);
+    }
+  }
+
+  function exportarProgresso(){
+    const blob=new Blob([JSON.stringify(obterEstado(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ciencias_simulado_progresso.json'; a.click(); URL.revokeObjectURL(url);
+  }
+  function importarProgresso(ev){
+    const arq=ev.target.files[0]; if(!arq)return; const fr=new FileReader();
+    fr.onload=(e)=>{ try{ JSON.parse(e.target.result); localStorage.setItem(CHAVE,e.target.result); location.reload(); }catch(err){ alert('Arquivo inválido.'); } };
+    fr.readAsText(arq);
+  }
+  function zerarTudo(){ if(confirm('Zerar TODO o progresso deste simulado? Não dá para desfazer.')){ localStorage.removeItem(CHAVE); location.reload(); } }
+
+  function restaurar(){
+    const e=obterEstado();
+    Object.keys(e.respostas||{}).forEach(chave=>{
+      const r=e.respostas[chave]; const q=document.querySelector('.questao[data-questao="'+chave.replace('q','')+'"]'); if(!q)return;
+      if(r.tipo==='me'){ const radio=document.querySelector('input[name="'+chave+'"][value="'+r.valor+'"]'); if(radio){radio.checked=true; radio.closest('.alternativa').classList.add('selecionada');} }
+      else if(r.tipo==='vf'){ Object.keys(r.itens).forEach(it=>{ const item=q.querySelector('.item-vf[data-item="'+it+'"]'); if(item){ item.dataset.escolha=r.itens[it]; const btns=item.querySelectorAll('.selecao button'); btns.forEach(b=>{ if(b.textContent===r.itens[it]) b.classList.add(r.itens[it]==='V'?'escolhido-v':'escolhido-f'); }); } }); }
+      else if(r.tipo==='soma'){ Object.keys(r.itens).forEach(v=>{ const item=q.querySelector('.item-soma[data-valor="'+v+'"]'); if(item){ item.dataset.escolha=r.itens[v]; const btns=item.querySelectorAll('.selecao button'); btns.forEach(b=>{ if(b.textContent===r.itens[v]) b.classList.add(r.itens[v]==='V'?'escolhido-v':'escolhido-f'); }); } }); atualizarSoma(q); }
+    });
+    atualizarBarra(); atualizarInfoSalvamento(e.data);
+    if(e.enviado){
+      enviado=true; document.body.classList.add('enviado');
+      document.querySelectorAll('.questao[data-tipo="me"]').forEach(q=>{ const correta=q.dataset.correta; const sel=document.querySelector('input[name="q'+q.dataset.questao+'"]:checked');
+        q.querySelectorAll('.alternativa').forEach(alt=>{ const val=alt.querySelector('input').value; if(val===correta)alt.classList.add('correta'); if(sel&&val===sel.value&&val!==correta)alt.classList.add('errada'); }); });
+      document.querySelectorAll('.questao[data-tipo="vf"], .questao[data-tipo="soma"]').forEach(q=>{ const seletor=q.dataset.tipo==='vf'?'.item-vf':'.item-soma';
+        q.querySelectorAll(seletor).forEach(it=>{ const esc=it.dataset.escolha; const cor=it.dataset.correta; if(esc===cor)it.classList.add('acerto'); else it.classList.add('erro');
+          const m=it.querySelector('.marcador-correto'); if(m)m.textContent='Correto: '+(cor==='V'?'Verdadeiro':'Falso'); }); });
+      codigoGerado=e.codigo||gerarCodigo(e.acertos||calcularAcertos());
+      if(!e.codigo){ e.codigo=codigoGerado; salvar(e); }
+      document.getElementById('codigo-display').textContent=codigoGerado;
+      document.getElementById('input-codigo').placeholder=codigoGerado;
+      if(e.gabaritoLiberado){ document.body.classList.add('gabarito-liberado');
+        const acertos=e.acertos!=null?e.acertos:calcularAcertos();
+        document.getElementById('acertos').textContent=acertos;
+        document.getElementById('mensagem-resultado').textContent=mensagem(acertos);
+      }
+    }
+  }
+  document.addEventListener('DOMContentLoaded', restaurar);
+</script>
+</body>
+</html>
